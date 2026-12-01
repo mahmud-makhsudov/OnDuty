@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Outside services: email, file storage, current user, authorization handlers. Implements interfaces from OnDuty.Application. -->
+
   <ItemGroup>
-    <ProjectReference Include="..\OnDuty.Core\OnDuty.Core.csproj" />
+    <ProjectReference Include="..\OnDuty.Application\OnDuty.Application.csproj" />
   </ItemGroup>
 
 </Project>

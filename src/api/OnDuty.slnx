@@ -1,12 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="OnDuty.Api/OnDuty.Api.csproj" />
-    <Project Path="OnDuty.Core/OnDuty.Core.csproj" />
+    <Project Path="OnDuty.Application/OnDuty.Application.csproj" />
+    <Project Path="OnDuty.Domain/OnDuty.Domain.csproj" />
     <Project Path="OnDuty.Infrastructure/OnDuty.Infrastructure.csproj" />
+    <Project Path="OnDuty.Persistence/OnDuty.Persistence.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="OnDuty.Api.Tests/OnDuty.Api.Tests.csproj" />
-    <Project Path="OnDuty.Core.Tests/OnDuty.Core.Tests.csproj" />
+    <Project Path="OnDuty.Domain.Tests/OnDuty.Domain.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />

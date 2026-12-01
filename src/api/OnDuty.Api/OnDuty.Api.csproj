@@ -1,12 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- Composition root: minimal API endpoints, error mapping and Program.cs, where every layer is wired together. -->
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OnDuty.Core\OnDuty.Core.csproj" />
+    <ProjectReference Include="..\OnDuty.Application\OnDuty.Application.csproj" />
     <ProjectReference Include="..\OnDuty.Infrastructure\OnDuty.Infrastructure.csproj" />
+    <ProjectReference Include="..\OnDuty.Persistence\OnDuty.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

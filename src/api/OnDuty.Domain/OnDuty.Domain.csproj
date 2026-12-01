@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entities and pure business rules. Must not reference EF Core, ASP.NET, Azure SDKs or any other project. -->
+
+</Project>
