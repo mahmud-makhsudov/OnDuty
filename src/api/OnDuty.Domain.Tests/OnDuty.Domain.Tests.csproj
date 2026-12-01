@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OnDuty.Core\OnDuty.Core.csproj" />
+    <ProjectReference Include="..\OnDuty.Domain\OnDuty.Domain.csproj" />
   </ItemGroup>
 
 </Project>

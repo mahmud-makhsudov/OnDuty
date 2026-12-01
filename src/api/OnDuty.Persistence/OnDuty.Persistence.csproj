@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- EF Core DbContext, entity configurations and migrations. Implements IAppDbContext from OnDuty.Application. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\OnDuty.Application\OnDuty.Application.csproj" />
+  </ItemGroup>
+
+</Project>

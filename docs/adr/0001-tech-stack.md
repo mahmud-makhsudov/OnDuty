@@ -1,6 +1,6 @@
 # 0001. Technology stack
 
-- **Status:** Accepted
+- **Status:** Accepted; the code structure is superseded by [0002](0002-clean-architecture-and-cqrs.md)
 - **Date:** 2026-11-28
 
 ## Context

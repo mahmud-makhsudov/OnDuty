@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases (commands and queries), DTOs and validators. References only OnDuty.Domain; reaches the database and outside services through interfaces defined here. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\OnDuty.Domain\OnDuty.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

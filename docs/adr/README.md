@@ -4,4 +4,5 @@ Each file records one significant technical decision: the context, what was deci
 
 | # | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-tech-stack.md) | Technology stack | Accepted |
+| [0001](0001-tech-stack.md) | Technology stack | Accepted (code structure superseded by 0002) |
+| [0002](0002-clean-architecture-and-cqrs.md) | Clean Architecture with CQRS | Accepted |

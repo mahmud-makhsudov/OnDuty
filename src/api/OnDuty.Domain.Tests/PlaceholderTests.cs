@@ -1,4 +1,4 @@
-namespace OnDuty.Core.Tests;
+namespace OnDuty.Domain.Tests;
 
 // Keeps the test project runnable until the first real tests exist.
 public class PlaceholderTests
