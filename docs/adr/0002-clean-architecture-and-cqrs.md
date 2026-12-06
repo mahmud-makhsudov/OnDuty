@@ -8,7 +8,7 @@
 
 [0001](0001-tech-stack.md) chose a plain three-project layering (`Api` → `Infrastructure` → `Core`) and rejected Clean Architecture with CQRS as too much ceremony. Two things changed that:
 
-- **Use cases had no home.** Business rules live in `Core`, but the flows around them ("load the shifts for a day, mark one as closing, ask the admin about the existing closer, save") would have been written in API endpoints against EF Core. That code couldn't be tested without a database and would grow as admin features are added.
+- **Use cases had no home.** Business rules live in `Core`, but the flows around them ("load the week's draft shifts, check them for overlaps, publish them, queue the notification emails, save") would have been written in API endpoints against EF Core. That code couldn't be tested without a database and would grow as admin features are added.
 - **Growth.** Four restaurants may adopt the app, and the admin side (schedule drafts, publishing, notifications, invitations) is where most of the code will be. A structure that keeps each use case small and separate avoids a rewrite later.
 
 ## Decision
@@ -33,7 +33,7 @@
 - **A result type with error kinds** (`NotFound`, `Conflict`, `Validation`, `Forbidden`). Handlers return results, not HTTP status codes; only `OnDuty.Api` maps them to `ProblemDetails` responses, in one place.
 - **Mapping by hand** with small extension methods (`shift.ToDto()`). Anonymous and approved-staff DTOs are separate types, so it's visible in code that anonymous responses never contain phone numbers or photos.
 - **Minimal APIs** with route groups per feature. An endpoint reads the request, sends a command or query, and maps the result.
-- **A rich domain model.** Entities validate themselves and change state through methods (`shift.MarkAsClosing()`), not public setters.
+- **A rich domain model.** Entities validate themselves in their constructors and keep their setters private, so they change state only through their own methods, never through public setters. Rules that involve several entities at once (who is on duty, who opens and closes) live in pure domain services in `OnDuty.Domain`.
 
 ## Alternatives considered
 

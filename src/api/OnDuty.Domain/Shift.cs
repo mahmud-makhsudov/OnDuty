@@ -1,0 +1,42 @@
+namespace OnDuty.Domain;
+
+public class Shift
+{
+    public Shift(Guid managerId, Guid restaurantId, DateOnly date, TimeOnly start, TimeOnly end)
+    {
+        if (managerId == Guid.Empty)
+        {
+            throw new ArgumentException("A shift must belong to a manager.", nameof(managerId));
+        }
+
+        if (restaurantId == Guid.Empty)
+        {
+            throw new ArgumentException("A shift must belong to a restaurant.", nameof(restaurantId));
+        }
+
+        if (end <= start)
+        {
+            throw new ArgumentException("A shift must end after it starts.", nameof(end));
+        }
+
+        ManagerId = managerId;
+        RestaurantId = restaurantId;
+        Date = date;
+        Start = start;
+        End = end;
+    }
+
+    public Guid Id { get; private set; } = Guid.NewGuid();
+
+    public Guid ManagerId { get; private set; }
+
+    public Guid RestaurantId { get; private set; }
+
+    public DateOnly Date { get; private set; }
+
+    public TimeOnly Start { get; private set; }
+
+    public TimeOnly End { get; private set; }
+
+    public override string ToString() => $"{Date:yyyy-MM-dd} {Start:HH:mm}-{End:HH:mm}";
+}
