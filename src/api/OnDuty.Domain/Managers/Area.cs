@@ -1,4 +1,4 @@
-namespace OnDuty.Domain;
+namespace OnDuty.Domain.Managers;
 
 public enum Area
 {

@@ -1,4 +1,9 @@
-namespace OnDuty.Domain.Tests;
+using OnDuty.Domain.Duty;
+using OnDuty.Domain.Managers;
+using OnDuty.Domain.Restaurants;
+using OnDuty.Domain.Scheduling;
+
+namespace OnDuty.Domain.Tests.Duty;
 
 public class OnDutyCalculatorTests
 {

@@ -1,9 +1,8 @@
-namespace OnDuty.Domain;
+using OnDuty.Domain.Managers;
+using OnDuty.Domain.Restaurants;
+using OnDuty.Domain.Scheduling;
 
-public record AreaRoles(
-    Area Area,
-    IReadOnlyList<ManagerShift> Openers,
-    IReadOnlyList<ManagerShift> Closers);
+namespace OnDuty.Domain.Duty;
 
 public static class DayRoles
 {

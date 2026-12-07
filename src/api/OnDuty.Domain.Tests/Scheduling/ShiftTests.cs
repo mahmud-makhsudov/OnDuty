@@ -1,4 +1,6 @@
-namespace OnDuty.Domain.Tests;
+using OnDuty.Domain.Scheduling;
+
+namespace OnDuty.Domain.Tests.Scheduling;
 
 public class ShiftTests
 {

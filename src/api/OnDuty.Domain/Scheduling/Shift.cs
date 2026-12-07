@@ -1,4 +1,4 @@
-namespace OnDuty.Domain;
+namespace OnDuty.Domain.Scheduling;
 
 public class Shift
 {

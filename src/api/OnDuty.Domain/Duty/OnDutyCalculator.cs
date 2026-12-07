@@ -1,4 +1,7 @@
-namespace OnDuty.Domain;
+using OnDuty.Domain.Restaurants;
+using OnDuty.Domain.Scheduling;
+
+namespace OnDuty.Domain.Duty;
 
 public static class OnDutyCalculator
 {

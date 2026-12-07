@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace OnDuty.Domain;
+namespace OnDuty.Domain.Managers;
 
 public partial class Manager
 {
