@@ -1,4 +1,6 @@
-namespace OnDuty.Domain;
+using OnDuty.Domain.Managers;
+
+namespace OnDuty.Domain.Scheduling;
 
 public record ManagerShift
 {

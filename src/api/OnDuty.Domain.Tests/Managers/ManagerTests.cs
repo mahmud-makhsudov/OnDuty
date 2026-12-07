@@ -1,4 +1,6 @@
-namespace OnDuty.Domain.Tests;
+using OnDuty.Domain.Managers;
+
+namespace OnDuty.Domain.Tests.Managers;
 
 public class ManagerTests
 {

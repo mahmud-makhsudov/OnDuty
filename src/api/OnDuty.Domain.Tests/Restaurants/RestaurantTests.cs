@@ -1,4 +1,6 @@
-namespace OnDuty.Domain.Tests;
+using OnDuty.Domain.Restaurants;
+
+namespace OnDuty.Domain.Tests.Restaurants;
 
 public class RestaurantTests
 {

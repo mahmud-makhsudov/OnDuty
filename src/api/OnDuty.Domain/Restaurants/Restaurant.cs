@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace OnDuty.Domain;
+namespace OnDuty.Domain.Restaurants;
 
 public partial class Restaurant
 {
