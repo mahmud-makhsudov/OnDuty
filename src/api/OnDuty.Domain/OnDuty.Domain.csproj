@@ -2,4 +2,8 @@
 
   <!-- Entities and pure business rules. Must not reference EF Core, ASP.NET, Azure SDKs or any other project. -->
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="OnDuty.Domain.Tests" />
+  </ItemGroup>
+
 </Project>
