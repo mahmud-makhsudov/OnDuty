@@ -50,7 +50,7 @@ public class DraftShift
         return new DraftShift(shift.Id, shift.ManagerId, shift.RestaurantId, shift.Date, shift.Start, shift.End);
     }
 
-    public void Reschedule(DateOnly date, TimeOnly start, TimeOnly end)
+    internal void Reschedule(DateOnly date, TimeOnly start, TimeOnly end)
     {
         EnsureEndsAfterStart(start, end);
 
