@@ -71,6 +71,7 @@ public class RestaurantTests
     [InlineData("-main")]
     [InlineData("main-")]
     [InlineData("main--street")]
+    [InlineData("main-street\n")]
     public void Constructor_rejects_an_invalid_slug(string slug)
     {
         var exception = Assert.Throws<ArgumentException>(() => new Restaurant("Main Street", slug));

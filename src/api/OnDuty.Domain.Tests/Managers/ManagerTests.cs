@@ -81,6 +81,7 @@ public class ManagerTests
     [InlineData("+1 416 555 0123")]
     [InlineData("+0123456789")]
     [InlineData("+1234")]
+    [InlineData("+1\u0664\u0661\u0666\u0665\u0665\u0665\u0660\u0661\u0662\u0663")]
     public void Constructor_rejects_a_phone_number_not_in_international_format(string phoneNumber)
     {
         var exception = Assert.Throws<ArgumentException>(

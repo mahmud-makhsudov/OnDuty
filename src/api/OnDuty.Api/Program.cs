@@ -10,7 +10,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// In development the web app calls the API over http, so a redirect would break it.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // All API routes live under /api.
 app.MapHealthChecks("/api/health");

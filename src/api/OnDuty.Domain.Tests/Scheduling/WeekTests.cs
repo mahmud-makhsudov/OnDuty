@@ -28,11 +28,11 @@ public class WeekTests
     [Fact]
     public void StartOf_works_across_a_month_boundary()
     {
-        var thursday = new DateOnly(2027, 1, 7);
+        var thursday = new DateOnly(2026, 10, 1);
 
         var monday = Week.StartOf(thursday);
 
-        Assert.Equal(new DateOnly(2027, 1, 4), monday);
+        Assert.Equal(new DateOnly(2026, 9, 28), monday);
     }
 
     [Fact]
