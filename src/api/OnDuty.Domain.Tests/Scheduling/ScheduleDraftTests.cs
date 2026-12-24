@@ -149,6 +149,60 @@ public class ScheduleDraftTests
         Assert.Equal(2, draft.Shifts.Count);
     }
 
+    [Fact]
+    public void Remove_takes_the_shift_out_of_the_draft()
+    {
+        var draft = CreateDraft();
+        var monday = ShiftOn(_monday);
+        var tuesday = ShiftOn(_monday.AddDays(1));
+        draft.Add(monday);
+        draft.Add(tuesday);
+
+        draft.Remove(monday.Id);
+
+        Assert.Equal(tuesday, Assert.Single(draft.Shifts));
+    }
+
+    [Fact]
+    public void Remove_of_the_last_shift_leaves_an_empty_draft()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        draft.Remove(shift.Id);
+
+        Assert.Empty(draft.Shifts);
+    }
+
+    [Fact]
+    public void Remove_rejects_an_unknown_shift()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(() => draft.Remove(Guid.NewGuid()));
+
+        Assert.Equal("draftShiftId", exception.ParamName);
+        Assert.Equal(shift, Assert.Single(draft.Shifts));
+    }
+
+    [Fact]
+    public void A_published_shift_can_be_added_again_after_its_copy_is_removed()
+    {
+        var sourceShiftId = Guid.NewGuid();
+        var draft = CreateDraft();
+        var firstCopy = ShiftOn(_monday, sourceShiftId);
+        var secondCopy = ShiftOn(_monday, sourceShiftId);
+        draft.Add(firstCopy);
+        draft.Remove(firstCopy.Id);
+
+        draft.Add(secondCopy);
+
+        Assert.Equal(secondCopy, Assert.Single(draft.Shifts));
+    }
+
     private static ScheduleDraft CreateDraft() => new(_restaurantId, _monday);
 
     private static DraftShift ShiftOn(DateOnly date, Guid? sourceShiftId = null) =>

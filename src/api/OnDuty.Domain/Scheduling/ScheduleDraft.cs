@@ -49,4 +49,11 @@ public class ScheduleDraft
 
         _shifts.Add(shift);
     }
+
+    public void Remove(Guid draftShiftId)
+    {
+        var draftShift = _shifts.Find(existing => existing.Id == draftShiftId) ?? throw new ArgumentException("The draft has no shift with this ID.", nameof(draftShiftId));
+
+        _shifts.Remove(draftShift);
+    }
 }
