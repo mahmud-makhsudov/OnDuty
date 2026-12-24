@@ -203,8 +203,73 @@ public class ScheduleDraftTests
         Assert.Equal(secondCopy, Assert.Single(draft.Shifts));
     }
 
+    [Fact]
+    public void Reschedule_moves_the_shift_within_the_week()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        draft.Reschedule(shift.Id, _monday.AddDays(6), new TimeOnly(10, 0), new TimeOnly(18, 0));
+
+        Assert.Equal(_monday.AddDays(6), shift.Date);
+        Assert.Equal(new TimeOnly(10, 0), shift.Start);
+        Assert.Equal(new TimeOnly(18, 0), shift.End);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(7)]
+    public void Reschedule_rejects_a_date_outside_the_week_and_keeps_the_old_one(int daysAfterMonday)
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => draft.Reschedule(shift.Id, _monday.AddDays(daysAfterMonday), new TimeOnly(10, 0), new TimeOnly(18, 0)));
+
+        Assert.Equal("date", exception.ParamName);
+        AssertNotMoved(shift);
+    }
+
+    [Fact]
+    public void Reschedule_rejects_an_end_before_the_start_and_keeps_the_old_times()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => draft.Reschedule(shift.Id, _monday.AddDays(1), new TimeOnly(18, 0), new TimeOnly(10, 0)));
+
+        Assert.Equal("end", exception.ParamName);
+        AssertNotMoved(shift);
+    }
+
+    [Fact]
+    public void Reschedule_rejects_an_unknown_shift()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => draft.Reschedule(Guid.NewGuid(), _monday.AddDays(1), new TimeOnly(10, 0), new TimeOnly(18, 0)));
+
+        Assert.Equal("draftShiftId", exception.ParamName);
+        AssertNotMoved(shift);
+    }
+
     private static ScheduleDraft CreateDraft() => new(_restaurantId, _monday);
 
     private static DraftShift ShiftOn(DateOnly date, Guid? sourceShiftId = null) =>
         new(sourceShiftId, _managerId, _restaurantId, date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+
+    private static void AssertNotMoved(DraftShift shift)
+    {
+        Assert.Equal(_monday, shift.Date);
+        Assert.Equal(new TimeOnly(9, 0), shift.Start);
+        Assert.Equal(new TimeOnly(17, 0), shift.End);
+    }
 }

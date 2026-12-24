@@ -50,10 +50,21 @@ public class ScheduleDraft
         _shifts.Add(shift);
     }
 
-    public void Remove(Guid draftShiftId)
-    {
-        var draftShift = _shifts.Find(existing => existing.Id == draftShiftId) ?? throw new ArgumentException("The draft has no shift with this ID.", nameof(draftShiftId));
+    public void Remove(Guid draftShiftId) => _shifts.Remove(FindShift(draftShiftId));
 
-        _shifts.Remove(draftShift);
+    public void Reschedule(Guid draftShiftId, DateOnly date, TimeOnly start, TimeOnly end)
+    {
+        var draftShift = FindShift(draftShiftId);
+
+        if (Week.StartOf(date) != WeekStart)
+        {
+            throw new ArgumentException("The new date is outside the draft's week.", nameof(date));
+        }
+
+        draftShift.Reschedule(date, start, end);
     }
+
+    private DraftShift FindShift(Guid draftShiftId) =>
+        _shifts.Find(existing => existing.Id == draftShiftId)
+        ?? throw new ArgumentException("The draft has no shift with this ID.", nameof(draftShiftId));
 }
