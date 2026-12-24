@@ -92,6 +92,6 @@ public partial class Manager
         return trimmed;
     }
 
-    [GeneratedRegex(@"^\+[1-9]\d{7,14}$")]
+    [GeneratedRegex(@"^\+[1-9][0-9]{7,14}\z")]
     private static partial Regex InternationalPhoneNumber();
 }
