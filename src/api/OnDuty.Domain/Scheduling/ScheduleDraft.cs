@@ -27,4 +27,26 @@ public class ScheduleDraft
     public DateOnly WeekStart { get; private set; }
 
     public IReadOnlyList<DraftShift> Shifts => _shifts;
+
+    public void Add(DraftShift shift)
+    {
+        ArgumentNullException.ThrowIfNull(shift);
+
+        if (shift.RestaurantId != RestaurantId)
+        {
+            throw new ArgumentException("The shift belongs to a different restaurant.", nameof(shift));
+        }
+
+        if (Week.StartOf(shift.Date) != WeekStart)
+        {
+            throw new ArgumentException("The shift is outside the draft's week.", nameof(shift));
+        }
+
+        if (shift.SourceShiftId is not null && _shifts.Any(existing => existing.SourceShiftId == shift.SourceShiftId))
+        {
+            throw new ArgumentException("The draft already has a copy of this published shift.", nameof(shift));
+        }
+
+        _shifts.Add(shift);
+    }
 }
