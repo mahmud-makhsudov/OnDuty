@@ -15,6 +15,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DemoData.SeedAsync(context, DateOnly.FromDateTime(DateTime.Now));
 }
 else
 {
