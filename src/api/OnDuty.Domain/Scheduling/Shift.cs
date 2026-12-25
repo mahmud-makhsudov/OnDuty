@@ -39,4 +39,24 @@ public class Shift
     public TimeOnly End { get; private set; }
 
     public override string ToString() => $"{Date:yyyy-MM-dd} {Start:HH:mm}-{End:HH:mm}";
+
+    public void ApplyEdit(DraftShift edit)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+
+        if (edit.SourceShiftId != Id)
+        {
+            throw new ArgumentException("The draft shift is not copy of this shift", nameof(edit));
+        }
+
+        if (edit.RestaurantId != RestaurantId)
+        {
+            throw new ArgumentException("The draft shift doesn't belong to this restaurant", nameof(edit));
+        }
+
+        ManagerId = edit.ManagerId;
+        Date = edit.Date;
+        Start = edit.Start;
+        End = edit.End;
+    }
 }

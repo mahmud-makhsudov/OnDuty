@@ -64,4 +64,72 @@ public class ShiftTests
 
         Assert.Equal("end", exception.ParamName);
     }
+    [Fact]
+    public void ApplyEdit_takes_over_the_new_values_and_keeps_the_id()
+    {
+        var shift = CreateShift();
+        var originalId = shift.Id;
+        var newManagerId = Guid.NewGuid();
+        var newDate = _date.AddDays(1);
+        var edit = new DraftShift(shift.Id, newManagerId, _restaurantId, newDate, new TimeOnly(10, 0), new TimeOnly(18, 0));
+
+        shift.ApplyEdit(edit);
+
+        Assert.Equal(originalId, shift.Id);
+        Assert.Equal(newManagerId, shift.ManagerId);
+        Assert.Equal(_restaurantId, shift.RestaurantId);
+        Assert.Equal(newDate, shift.Date);
+        Assert.Equal(new TimeOnly(10, 0), shift.Start);
+        Assert.Equal(new TimeOnly(18, 0), shift.End);
+    }
+
+    [Fact]
+    public void ApplyEdit_rejects_a_copy_of_another_shift()
+    {
+        var shift = CreateShift();
+
+        AssertEditRejected(shift, CreateEdit(sourceShiftId: Guid.NewGuid(), _restaurantId));
+    }
+
+    [Fact]
+    public void ApplyEdit_rejects_a_new_draft_shift_without_a_source()
+    {
+        var shift = CreateShift();
+
+        AssertEditRejected(shift, CreateEdit(sourceShiftId: null, _restaurantId));
+    }
+
+    [Fact]
+    public void ApplyEdit_rejects_a_draft_shift_of_another_restaurant()
+    {
+        var shift = CreateShift();
+
+        AssertEditRejected(shift, CreateEdit(shift.Id, restaurantId: Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void ApplyEdit_rejects_a_missing_edit()
+    {
+        var shift = CreateShift();
+
+        Assert.Throws<ArgumentNullException>(() => shift.ApplyEdit(null!));
+    }
+
+    private static Shift CreateShift() =>
+        new(_managerId, _restaurantId, _date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+
+    private static DraftShift CreateEdit(Guid? sourceShiftId, Guid restaurantId) =>
+        new(sourceShiftId, Guid.NewGuid(), restaurantId, _date.AddDays(1), new TimeOnly(10, 0), new TimeOnly(18, 0));
+
+    private static void AssertEditRejected(Shift shift, DraftShift edit)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => shift.ApplyEdit(edit));
+
+        Assert.Equal("edit", exception.ParamName);
+        Assert.Equal(_managerId, shift.ManagerId);
+        Assert.Equal(_restaurantId, shift.RestaurantId);
+        Assert.Equal(_date, shift.Date);
+        Assert.Equal(new TimeOnly(9, 0), shift.Start);
+        Assert.Equal(new TimeOnly(17, 0), shift.End);
+    }
 }
