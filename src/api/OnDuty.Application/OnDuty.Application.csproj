@@ -3,6 +3,10 @@
   <!-- Use cases (commands and queries), DTOs and validators. References only OnDuty.Domain; reaches the database and outside services through interfaces defined here. -->
 
   <ItemGroup>
+    <PackageReference Include="Mediator.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OnDuty.Domain\OnDuty.Domain.csproj" />
   </ItemGroup>
 

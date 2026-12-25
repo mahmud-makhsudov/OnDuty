@@ -8,6 +8,10 @@
   <ItemGroup Label="API">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
   </ItemGroup>
+  <ItemGroup Label="Application">
+    <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
+    <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
+  </ItemGroup>
   <ItemGroup Label="Security pins (indirect dependencies)">
     <!-- Microsoft.AspNetCore.OpenApi 10.0.0 pulls in Microsoft.OpenApi 2.0.0, flagged by GHSA-v5pm-xwqc-g5wc. Fixed in 2.7.5. -->
     <PackageVersion Include="Microsoft.OpenApi" Version="2.7.5" />
