@@ -11,6 +11,7 @@
   <ItemGroup Label="Application">
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Label="Security pins (indirect dependencies)">
     <!-- Microsoft.AspNetCore.OpenApi 10.0.0 pulls in Microsoft.OpenApi 2.0.0, flagged by GHSA-v5pm-xwqc-g5wc. Fixed in 2.7.5. -->
