@@ -35,6 +35,7 @@ public class Result<T>
     {
         return new Result<T>(value);
     }
+
     public static Result<T> Failure(Error error)
     {
         return new Result<T>(error);
