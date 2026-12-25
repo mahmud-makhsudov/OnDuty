@@ -261,6 +261,48 @@ public class ScheduleDraftTests
         AssertNotMoved(shift);
     }
 
+    [Fact]
+    public void Reassign_changes_only_the_manager()
+    {
+        var sourceShiftId = Guid.NewGuid();
+        var newManagerId = Guid.NewGuid();
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday, sourceShiftId);
+        draft.Add(shift);
+
+        draft.Reassign(shift.Id, newManagerId);
+
+        Assert.Equal(newManagerId, shift.ManagerId);
+        Assert.Equal(sourceShiftId, shift.SourceShiftId);
+        AssertNotMoved(shift);
+    }
+
+    [Fact]
+    public void Reassign_rejects_a_missing_manager_and_keeps_the_old_one()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(() => draft.Reassign(shift.Id, Guid.Empty));
+
+        Assert.Equal("managerId", exception.ParamName);
+        Assert.Equal(_managerId, shift.ManagerId);
+    }
+
+    [Fact]
+    public void Reassign_rejects_an_unknown_shift()
+    {
+        var draft = CreateDraft();
+        var shift = ShiftOn(_monday);
+        draft.Add(shift);
+
+        var exception = Assert.Throws<ArgumentException>(() => draft.Reassign(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.Equal("draftShiftId", exception.ParamName);
+        Assert.Equal(_managerId, shift.ManagerId);
+    }
+
     private static ScheduleDraft CreateDraft() => new(_restaurantId, _monday);
 
     private static DraftShift ShiftOn(DateOnly date, Guid? sourceShiftId = null) =>

@@ -59,6 +59,16 @@ public class DraftShift
         End = end;
     }
 
+    internal void Reassign(Guid managerId)
+    {
+        if (managerId == Guid.Empty)
+        {
+            throw new ArgumentException("A draft shift must belong to a manager.", nameof(managerId));
+        }
+
+        ManagerId = managerId;
+    }
+
     public override string ToString() => $"{Date:yyyy-MM-dd} {Start:HH:mm}-{End:HH:mm}";
 
     private static void EnsureEndsAfterStart(TimeOnly start, TimeOnly end)

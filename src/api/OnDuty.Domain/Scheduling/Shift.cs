@@ -38,7 +38,6 @@ public class Shift
 
     public TimeOnly End { get; private set; }
 
-
     public void ApplyEdit(DraftShift edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
@@ -67,5 +66,4 @@ public class Shift
     }
 
     public override string ToString() => $"{Date:yyyy-MM-dd} {Start:HH:mm}-{End:HH:mm}";
-
 }
