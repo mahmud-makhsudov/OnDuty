@@ -64,6 +64,11 @@ public class ScheduleDraft
         draftShift.Reschedule(date, start, end);
     }
 
+    public void Reassign(Guid draftShiftId, Guid managerId)
+    {
+         FindShift(draftShiftId).Reassign(managerId);
+    }
+
     private DraftShift FindShift(Guid draftShiftId) =>
         _shifts.Find(existing => existing.Id == draftShiftId)
         ?? throw new ArgumentException("The draft has no shift with this ID.", nameof(draftShiftId));
