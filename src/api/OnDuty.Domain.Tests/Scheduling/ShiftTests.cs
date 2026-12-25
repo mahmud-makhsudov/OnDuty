@@ -88,7 +88,7 @@ public class ShiftTests
     {
         var shift = CreateShift();
 
-        AssertEditRejected(shift, CreateEdit(sourceShiftId: Guid.NewGuid(), _restaurantId));
+        AssertEditRejected(shift, CreateDraftShift(sourceShiftId: Guid.NewGuid(), _restaurantId));
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class ShiftTests
     {
         var shift = CreateShift();
 
-        AssertEditRejected(shift, CreateEdit(sourceShiftId: null, _restaurantId));
+        AssertEditRejected(shift, CreateDraftShift(sourceShiftId: null, _restaurantId));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class ShiftTests
     {
         var shift = CreateShift();
 
-        AssertEditRejected(shift, CreateEdit(shift.Id, restaurantId: Guid.NewGuid()));
+        AssertEditRejected(shift, CreateDraftShift(shift.Id, restaurantId: Guid.NewGuid()));
     }
 
     [Fact]
@@ -115,10 +115,42 @@ public class ShiftTests
         Assert.Throws<ArgumentNullException>(() => shift.ApplyEdit(null!));
     }
 
+    [Fact]
+    public void FromDraft_creates_a_shift_with_the_values_of_the_draft_shift()
+    {
+        var draftShift = CreateDraftShift(sourceShiftId: null, _restaurantId);
+
+        var shift = Shift.FromDraft(draftShift);
+
+        Assert.NotEqual(Guid.Empty, shift.Id);
+        Assert.NotEqual(draftShift.Id, shift.Id);
+        Assert.Equal(draftShift.ManagerId, shift.ManagerId);
+        Assert.Equal(draftShift.RestaurantId, shift.RestaurantId);
+        Assert.Equal(draftShift.Date, shift.Date);
+        Assert.Equal(draftShift.Start, shift.Start);
+        Assert.Equal(draftShift.End, shift.End);
+    }
+
+    [Fact]
+    public void FromDraft_accepts_a_draft_shift_whose_source_no_longer_exists()
+    {
+        var sourceShiftId = Guid.NewGuid();
+
+        var shift = Shift.FromDraft(CreateDraftShift(sourceShiftId, _restaurantId));
+
+        Assert.NotEqual(sourceShiftId, shift.Id);
+    }
+
+    [Fact]
+    public void FromDraft_rejects_a_missing_draft_shift()
+    {
+        Assert.Throws<ArgumentNullException>(() => Shift.FromDraft(null!));
+    }
+
     private static Shift CreateShift() =>
         new(_managerId, _restaurantId, _date, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
-    private static DraftShift CreateEdit(Guid? sourceShiftId, Guid restaurantId) =>
+    private static DraftShift CreateDraftShift(Guid? sourceShiftId, Guid restaurantId) =>
         new(sourceShiftId, Guid.NewGuid(), restaurantId, _date.AddDays(1), new TimeOnly(10, 0), new TimeOnly(18, 0));
 
     private static void AssertEditRejected(Shift shift, DraftShift edit)
