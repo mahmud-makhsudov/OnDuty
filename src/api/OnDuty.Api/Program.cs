@@ -1,7 +1,14 @@
+using OnDuty.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+
+var connectionString = builder.Configuration.GetConnectionString("OnDuty")
+    ?? throw new InvalidOperationException("The connection string 'OnDuty' is missing.");
+
+builder.Services.AddPersistence(connectionString);
 
 var app = builder.Build();
 
