@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="OnDuty.Api.Tests/OnDuty.Api.Tests.csproj" />
+    <Project Path="OnDuty.Application.Tests/OnDuty.Application.Tests.csproj" />
     <Project Path="OnDuty.Domain.Tests/OnDuty.Domain.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
