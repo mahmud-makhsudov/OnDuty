@@ -15,8 +15,31 @@ Shows restaurant staff which manager is on duty right now.
 
 Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org/) (LTS) and [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
+Run every command from the repository root unless it says otherwise.
+
+### First-time setup
+
 ```bash
-# PostgreSQL and the Mailpit email inbox
+# Start PostgreSQL and the Mailpit email inbox
+docker compose up -d
+
+# Store the database connection string outside the repository
+dotnet user-secrets set "ConnectionStrings:OnDuty" "Host=localhost;Database=onduty;Username=onduty;Password=<password>" --project src/api/OnDuty.Api
+
+# Install the Entity Framework tool and create the tables
+dotnet tool restore
+dotnet ef database update --project src/api/OnDuty.Persistence --startup-project src/api/OnDuty.Api
+
+# Install the web app's packages
+cd src/web
+npm ci
+```
+
+Replace `<password>` with the local PostgreSQL password: the default in `docker-compose.yml`, or your own if you set one in `.env`.
+
+### Every time
+
+```bash
 docker compose up -d
 
 # API on http://localhost:5080
@@ -24,9 +47,10 @@ dotnet run --project src/api/OnDuty.Api --launch-profile http
 
 # Web app on http://localhost:5173 (in a second terminal)
 cd src/web
-npm install
 npm run dev
 ```
+
+After pulling changes that add a migration, run the `dotnet ef database update` command again.
 
 | Service | URL |
 | --- | --- |
