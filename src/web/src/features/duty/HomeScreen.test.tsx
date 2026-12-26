@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { HomeScreen, type HomeScreenState } from './HomeScreen';
 
@@ -6,7 +7,15 @@ const maya = { id: '1', name: 'Maya Chen', detail: 'Until 5:00 PM' };
 const jordan = { id: '2', name: 'Jordan Reyes', detail: 'Today at 4:00 PM' };
 
 function renderScreen(state: HomeScreenState) {
-  render(<HomeScreen restaurantName="Demo Kitchen" homePath="/r/demo-kitchen" state={state} />);
+  render(
+    <HomeScreen
+      restaurantName="Demo Kitchen"
+      homePath="/r/demo-kitchen"
+      schedulePath="/r/demo-kitchen/schedule"
+      state={state}
+    />,
+    { wrapper: MemoryRouter },
+  );
 }
 
 describe('HomeScreen', () => {

@@ -1,7 +1,7 @@
 import {
   AppShell,
   Button,
-  ButtonLink,
+  ButtonRouteLink,
   DisplayHeading,
   MonoLabel,
   TopBar,
@@ -89,13 +89,17 @@ function ScheduleContent({ state }: { state: ScheduleScreenState }) {
   return (
     <>
       <nav aria-label="Week" className="mb-6 flex items-center justify-between gap-3">
-        <ButtonLink href={state.previousWeekPath} aria-label="Previous week" className="w-11 px-0">
+        <ButtonRouteLink
+          to={state.previousWeekPath}
+          aria-label="Previous week"
+          className="w-11 px-0"
+        >
           ←
-        </ButtonLink>
+        </ButtonRouteLink>
         <span className="text-lg font-medium">{state.weekLabel}</span>
-        <ButtonLink href={state.nextWeekPath} aria-label="Next week" className="w-11 px-0">
+        <ButtonRouteLink to={state.nextWeekPath} aria-label="Next week" className="w-11 px-0">
           →
-        </ButtonLink>
+        </ButtonRouteLink>
       </nav>
       <div className="flex flex-col gap-8">
         {state.days.map((day) => (

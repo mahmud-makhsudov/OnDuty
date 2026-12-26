@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { ScheduleScreen, type ScheduleDay, type ScheduleScreenState } from './ScheduleScreen';
 
@@ -34,6 +35,7 @@ function renderScreen(state: ScheduleScreenState) {
       schedulePath="/r/demo-kitchen/schedule"
       state={state}
     />,
+    { wrapper: MemoryRouter },
   );
 }
 

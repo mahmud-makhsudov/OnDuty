@@ -14,15 +14,15 @@ const queryClient = createQueryClient();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      {showGallery && DesignGallery ? (
-        <Suspense>
-          <DesignGallery />
-        </Suspense>
-      ) : (
-        <BrowserRouter>
+      <BrowserRouter>
+        {showGallery && DesignGallery ? (
+          <Suspense>
+            <DesignGallery />
+          </Suspense>
+        ) : (
           <App />
-        </BrowserRouter>
-      )}
+        )}
+      </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
 );
