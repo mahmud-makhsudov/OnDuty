@@ -28,13 +28,16 @@ export type HomeScreenState =
 
 type HomeScreenProps = {
   restaurantName: string;
+  homePath: string;
   state: HomeScreenState;
 };
 
-export function HomeScreen({ restaurantName, state }: HomeScreenProps) {
+export function HomeScreen({ restaurantName, homePath, state }: HomeScreenProps) {
   return (
     <AppShell
-      topBar={<TopBar title={restaurantName} nav={[{ label: 'Now', href: '/', active: true }]} />}
+      topBar={
+        <TopBar title={restaurantName} nav={[{ label: 'Now', href: homePath, active: true }]} />
+      }
     >
       <DisplayHeading className="mt-2 mb-6">On duty</DisplayHeading>
       <HomeContent state={state} />

@@ -9,6 +9,8 @@ export type PublicShift = {
 };
 
 export type OnDutyNow = {
+  restaurantName: string;
+  today: string;
   onDuty: PublicShift[];
   nextUp: PublicShift[];
 };

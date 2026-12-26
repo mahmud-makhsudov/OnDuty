@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NotFoundError } from '../../lib/NotFoundError';
 import { getOnDutyNow } from './getOnDutyNow';
 import type { OnDutyNow } from './types';
 
 const answer: OnDutyNow = {
+  restaurantName: 'Demo Kitchen',
+  today: '2026-12-25',
   onDuty: [
     {
       managerName: 'Maya Chen',
@@ -34,11 +37,17 @@ describe('getOnDutyNow', () => {
     await expect(getOnDutyNow('demo-kitchen')).resolves.toEqual(answer);
   });
 
-  it('fails when the API answers with an error', async () => {
+  it('fails when the server has a problem', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}, { status: 500 }));
+
+    await expect(getOnDutyNow('demo-kitchen')).rejects.toThrow('500');
+  });
+
+  it('reports a restaurant that does not exist', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({ status: 404, detail: 'The restaurant was not found.' }, { status: 404 }),
     );
 
-    await expect(getOnDutyNow('nowhere')).rejects.toThrow();
+    await expect(getOnDutyNow('nowhere')).rejects.toThrow(NotFoundError);
   });
 });

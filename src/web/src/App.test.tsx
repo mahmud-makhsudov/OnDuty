@@ -1,22 +1,55 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { createQueryClient } from './lib/createQueryClient';
+
+function openAddress(address: string) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[address]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
 
 describe('App', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('opens on the home page', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ onDuty: [], nextUp: [] }));
-
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <App />
-      </QueryClientProvider>,
+  it('opens the restaurant named in the address', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        restaurantName: 'Demo Kitchen',
+        today: '2026-12-25',
+        onDuty: [],
+        nextUp: [],
+      }),
     );
 
-    expect(await screen.findByText('Nobody is on duty right now.')).toBeInTheDocument();
+    openAddress('/r/demo-kitchen');
+
+    expect(await screen.findByText('Demo Kitchen')).toBeInTheDocument();
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/restaurants/demo-kitchen/on-duty');
+  });
+
+  it('says so at once when the restaurant does not exist', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ status: 404 }, { status: 404 }));
+
+    openAddress('/r/nowhere');
+
+    expect(await screen.findByRole('heading', { name: 'Not found' })).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
+
+  it('shows not found for any other address', () => {
+    openAddress('/');
+
+    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
   });
 });

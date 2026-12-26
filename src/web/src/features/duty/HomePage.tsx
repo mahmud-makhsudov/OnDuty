@@ -1,33 +1,41 @@
 import { HomeScreen, type HomeRow, type HomeScreenState } from './HomeScreen';
+import { NotFoundPage } from '../../NotFoundPage';
+import { NotFoundError } from '../../lib/NotFoundError';
+import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
 import type { OnDutyNow, PublicShift } from './types';
 import { useOnDutyNow } from './useOnDutyNow';
 
-type HomePageProps = {
-  slug: string;
-  restaurantName: string;
-};
+export function HomePage({ slug }: { slug: string }) {
+  const { data, dataUpdatedAt, error, refetch } = useOnDutyNow(slug);
 
-export function HomePage({ slug, restaurantName }: HomePageProps) {
-  const { data, dataUpdatedAt, isError, refetch } = useOnDutyNow(slug);
+  if (error instanceof NotFoundError) {
+    return <NotFoundPage />;
+  }
 
   let state: HomeScreenState = { status: 'loading' };
 
   if (data) {
     state = readyState(data, dataUpdatedAt);
-  } else if (isError) {
+  } else if (error) {
     state = { status: 'error', onRetry: () => void refetch() };
   }
 
-  return <HomeScreen restaurantName={restaurantName} state={state} />;
+  return (
+    <HomeScreen
+      restaurantName={data?.restaurantName ?? 'OnDuty'}
+      homePath={`/r/${slug}`}
+      state={state}
+    />
+  );
 }
 
-function readyState({ onDuty, nextUp }: OnDutyNow, loadedAt: number): HomeScreenState {
+function readyState({ today, onDuty, nextUp }: OnDutyNow, loadedAt: number): HomeScreenState {
   return {
     status: 'ready',
     frontOfHouse: onDuty.filter((shift) => shift.area === 'FrontOfHouse').map(toOnDutyRow),
     backOfHouse: onDuty.filter((shift) => shift.area === 'BackOfHouse').map(toOnDutyRow),
-    nextUp: nextUp.map(toNextUpRow),
+    nextUp: nextUp.map((shift) => toNextUpRow(shift, today)),
     updatedAt: new Date(loadedAt).toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
@@ -39,8 +47,12 @@ function toOnDutyRow(shift: PublicShift): HomeRow {
   return { id: rowId(shift), name: shift.managerName, detail: `Until ${formatTime(shift.end)}` };
 }
 
-function toNextUpRow(shift: PublicShift): HomeRow {
-  return { id: rowId(shift), name: shift.managerName, detail: `From ${formatTime(shift.start)}` };
+function toNextUpRow(shift: PublicShift, today: string): HomeRow {
+  return {
+    id: rowId(shift),
+    name: shift.managerName,
+    detail: `${formatDay(shift.date, today)} at ${formatTime(shift.start)}`,
+  };
 }
 
 function rowId({ managerName, date, start }: PublicShift): string {

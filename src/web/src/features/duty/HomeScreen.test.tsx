@@ -6,7 +6,7 @@ const maya = { id: '1', name: 'Maya Chen', detail: 'Until 5:00 PM' };
 const jordan = { id: '2', name: 'Jordan Reyes', detail: 'Today at 4:00 PM' };
 
 function renderScreen(state: HomeScreenState) {
-  render(<HomeScreen restaurantName="Demo Kitchen" state={state} />);
+  render(<HomeScreen restaurantName="Demo Kitchen" homePath="/r/demo-kitchen" state={state} />);
 }
 
 describe('HomeScreen', () => {

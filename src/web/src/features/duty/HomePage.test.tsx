@@ -15,11 +15,14 @@ const priya: PublicShift = { ...maya, managerName: 'Priya Nair', area: 'BackOfHo
 const jordan: PublicShift = {
   ...maya,
   managerName: 'Jordan Reyes',
+  date: '2026-12-26',
   start: '16:00:00',
   end: '23:30:00',
 };
 
-function apiAnswers(answer: OnDutyNow) {
+function apiAnswers(shifts: Pick<OnDutyNow, 'onDuty' | 'nextUp'>) {
+  const answer: OnDutyNow = { restaurantName: 'Demo Kitchen', today: '2026-12-25', ...shifts };
+
   return Response.json(answer);
 }
 
@@ -28,7 +31,7 @@ function renderPage() {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <HomePage slug="demo-kitchen" restaurantName="Demo Kitchen" />
+      <HomePage slug="demo-kitchen" />
     </QueryClientProvider>,
   );
 
@@ -54,6 +57,7 @@ describe('HomePage', () => {
 
     expect(sectionOf('Front of house').getByText('Maya Chen')).toBeInTheDocument();
     expect(sectionOf('Front of house').getByText('Until 5:00 PM')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Now' })).toHaveAttribute('href', '/r/demo-kitchen');
     expect(sectionOf('Back of house').getByText('Priya Nair')).toBeInTheDocument();
   });
 
@@ -63,7 +67,7 @@ describe('HomePage', () => {
     renderPage();
 
     expect(await screen.findByText('Jordan Reyes')).toBeInTheDocument();
-    expect(screen.getByText('From 4:00 PM')).toBeInTheDocument();
+    expect(screen.getByText('Tomorrow at 4:00 PM')).toBeInTheDocument();
   });
 
   it('loads again when the visitor tries again after an error', async () => {
