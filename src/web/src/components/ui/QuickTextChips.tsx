@@ -3,7 +3,6 @@ type QuickTextChipsProps = {
   onSelect: (option: string) => void;
 };
 
-/** Ready-made message buttons, e.g. "Running late". */
 export function QuickTextChips({ options, onSelect }: QuickTextChipsProps) {
   return (
     <div className="flex flex-wrap gap-2">

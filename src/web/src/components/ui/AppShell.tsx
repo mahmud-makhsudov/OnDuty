@@ -5,7 +5,6 @@ type AppShellProps = {
   children: ReactNode;
 };
 
-/** Page frame: top bar plus a centred, phone-width content column. */
 export function AppShell({ topBar, children }: AppShellProps) {
   return (
     <div className="flex min-h-screen flex-col">

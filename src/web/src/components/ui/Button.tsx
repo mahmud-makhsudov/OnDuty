@@ -16,7 +16,6 @@ const variants: Record<ButtonVariant, string> = {
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant };
 
-/** A real <button>. Use for actions on this page. */
 export function Button({
   variant = 'secondary',
   className,
@@ -31,7 +30,6 @@ type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   variant?: ButtonVariant;
 };
 
-/** A link styled as a button. Use for navigation and tel:/sms: links. */
 export function ButtonLink({ variant = 'secondary', className, ...props }: ButtonLinkProps) {
   return <a className={cn(base, 'no-underline', variants[variant], className)} {...props} />;
 }

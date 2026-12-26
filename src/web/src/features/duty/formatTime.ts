@@ -1,4 +1,3 @@
-/** Turns the API's "17:00:00" into "5:00 PM". */
 export function formatTime(time: string): string {
   const [hourText = '', minute = ''] = time.split(':');
   const hour = Number(hourText);
