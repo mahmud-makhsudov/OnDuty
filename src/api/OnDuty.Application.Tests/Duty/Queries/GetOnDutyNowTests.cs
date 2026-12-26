@@ -37,6 +37,17 @@ public class GetOnDutyNowTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task The_answer_names_the_restaurant()
+    {
+        var restaurant = CreateRestaurant();
+        await SaveAsync(restaurant, ShiftOf(restaurant, "Maya Chen", _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)));
+
+        var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 12, 0));
+
+        Assert.Equal(restaurant.Name, result.Value.RestaurantName);
+    }
+
+    [Fact]
     public async Task Now_is_the_local_time_of_the_restaurant()
     {
         var restaurant = CreateRestaurant();
@@ -45,6 +56,7 @@ public class GetOnDutyNowTests(DatabaseFixture database)
         // 8 PM on Tuesday in Toronto is already 1 AM on Wednesday in UTC.
         var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 20, 0));
 
+        Assert.Equal(_tuesday, result.Value.Today);
         Assert.Equal("Maya Chen", Assert.Single(result.Value.OnDuty).ManagerName);
     }
 

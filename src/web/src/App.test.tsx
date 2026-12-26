@@ -1,25 +1,55 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { createQueryClient } from './lib/createQueryClient';
+
+function openAddress(address: string) {
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[address]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
 
 describe('App', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('shows healthy when the API health check succeeds', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Healthy', { status: 200 }));
+  it('opens the restaurant named in the address', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        restaurantName: 'Demo Kitchen',
+        today: '2026-12-25',
+        onDuty: [],
+        nextUp: [],
+      }),
+    );
 
-    render(<App />);
+    openAddress('/r/demo-kitchen');
 
-    expect(await screen.findByText('healthy')).toBeInTheDocument();
+    expect(await screen.findByText('Demo Kitchen')).toBeInTheDocument();
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/restaurants/demo-kitchen/on-duty');
   });
 
-  it('shows unreachable when the API cannot be reached', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network down'));
+  it('says so at once when the restaurant does not exist', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ status: 404 }, { status: 404 }));
 
-    render(<App />);
+    openAddress('/r/nowhere');
 
-    expect(await screen.findByText('unreachable')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Not found' })).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledOnce();
+  });
+
+  it('shows not found for any other address', () => {
+    openAddress('/');
+
+    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
   });
 });

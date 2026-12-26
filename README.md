@@ -54,7 +54,7 @@ After pulling changes that add a migration, run the `dotnet ef database update` 
 
 | Service | URL |
 | --- | --- |
-| Web app | http://localhost:5173 |
+| Web app (demo restaurant) | http://localhost:5173/r/demo-kitchen |
 | API health check | http://localhost:5080/api/health |
 | Mailpit (local email inbox) | http://localhost:8025 |
 | PostgreSQL | `localhost:5432`, database `onduty`, user `onduty` |

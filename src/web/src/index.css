@@ -1,7 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
-/* OnDuty design tokens. Use as Tailwind classes, e.g. bg-ink text-paper font-display. */
 @theme {
   --color-ink: #0d0d0d;
   --color-surface: #161616;

@@ -10,8 +10,6 @@ import {
   UserIcon,
 } from '../components/ui';
 
-// Development-only page that shows the design system with fake data.
-// Open http://localhost:5173/ui while `npm run dev` is running.
 export default function DesignGallery() {
   return (
     <AppShell

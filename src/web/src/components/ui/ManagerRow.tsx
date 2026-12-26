@@ -5,17 +5,12 @@ import { cn } from '../../lib/cn';
 
 export type ManagerRowProps = {
   name: string;
-  /** Short status line, e.g. "Until 11:00 PM" or "Leaves 8:00 PM → Maya". */
   detail: string;
-  /** "warn" highlights the detail line, e.g. for an upcoming handover. */
   detailTone?: 'normal' | 'warn';
-  /** Whether to show the on-duty dot next to the name. */
   onDuty?: boolean;
-  /** E.164 phone number. When missing (anonymous visitors), no contact buttons are shown. */
   phone?: string;
 };
 
-/** One manager in a list: name, status line and, for approved staff, Call and Text buttons. */
 export function ManagerRow({
   name,
   detail,
