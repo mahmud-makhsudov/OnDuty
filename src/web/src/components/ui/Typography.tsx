@@ -5,7 +5,7 @@ type TextProps = { children: ReactNode; className?: string };
 
 export function DisplayHeading({ children, className }: TextProps) {
   return (
-    <h1 className={cn('font-display text-[64px] leading-[0.9] uppercase', className)}>
+    <h1 className={cn('text-center font-display text-[64px] leading-[0.9] uppercase', className)}>
       {children}
     </h1>
   );
