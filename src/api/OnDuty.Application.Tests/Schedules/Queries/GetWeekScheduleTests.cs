@@ -118,6 +118,59 @@ public class GetWeekScheduleTests(DatabaseFixture database)
         Assert.Empty(result.Value.Shifts);
     }
 
+    [Fact]
+    public async Task The_first_to_start_is_opening_and_the_last_to_leave_is_closing()
+    {
+        var maya = CreateManager("Maya Chen");
+        var jordan = CreateManager("Jordan Reyes");
+        var alex = CreateManager("Alex Kim");
+        await SaveAsync(
+            _restaurant,
+            [maya, jordan, alex],
+            [ShiftOf(maya, _monday, 9), ShiftOf(alex, _monday, 11), ShiftOf(jordan, _monday, 14)]);
+
+        var result = await AskAsync(_restaurant.Slug, _monday);
+
+        Assert.Equal(
+            new[] { ("Maya Chen", true, false), ("Alex Kim", false, false), ("Jordan Reyes", false, true) },
+            result.Value.Shifts.Select(shift => (shift.ManagerName, shift.IsOpening, shift.IsClosing)));
+    }
+
+    [Fact]
+    public async Task A_manager_alone_in_their_area_is_both_opening_and_closing()
+    {
+        var maya = CreateManager("Maya Chen");
+        var priya = CreateManager("Priya Nair", Area.BackOfHouse);
+        await SaveAsync(_restaurant, [maya, priya], [ShiftOf(maya, _monday, 9), ShiftOf(priya, _monday, 11)]);
+
+        var result = await AskAsync(_restaurant.Slug, _monday);
+
+        Assert.Equal(2, result.Value.Shifts.Count);
+        Assert.All(result.Value.Shifts, shift => Assert.True(shift.IsOpening && shift.IsClosing));
+    }
+
+    [Fact]
+    public async Task Labels_are_worked_out_for_each_day_separately()
+    {
+        var maya = CreateManager("Maya Chen");
+        var jordan = CreateManager("Jordan Reyes");
+        await SaveAsync(
+            _restaurant,
+            [maya, jordan],
+            [
+                ShiftOf(maya, _monday, 9),
+                ShiftOf(jordan, _monday, 14),
+                ShiftOf(jordan, _sunday, 9),
+                ShiftOf(maya, _sunday, 14),
+            ]);
+
+        var result = await AskAsync(_restaurant.Slug, _monday);
+
+        Assert.Equal(
+            new[] { ("Maya Chen", _monday), ("Jordan Reyes", _sunday) },
+            result.Value.Shifts.Where(shift => shift.IsOpening).Select(shift => (shift.ManagerName, shift.Date)));
+    }
+
     private async Task<Result<WeekScheduleDto>> AskAsync(string slug, DateOnly? date, DateTimeOffset? now = null)
     {
         await using var context = database.CreateContext();
@@ -138,7 +191,7 @@ public class GetWeekScheduleTests(DatabaseFixture database)
 
     private static Restaurant CreateRestaurant() => new("Main Street", $"main-street-{Guid.NewGuid():N}");
 
-    private Manager CreateManager(string name) => new(_restaurant.Id, name, Area.FrontOfHouse);
+    private Manager CreateManager(string name, Area area = Area.FrontOfHouse) => new(_restaurant.Id, name, area);
 
     private static Shift ShiftOf(Manager manager, DateOnly date, int startHour) =>
         new(manager.Id, manager.RestaurantId, date, new TimeOnly(startHour, 0), new TimeOnly(startHour + 8, 0));

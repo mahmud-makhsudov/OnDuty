@@ -1,9 +1,9 @@
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OnDuty.Application.Core;
-using OnDuty.Application.Duty.DTOs;
 using OnDuty.Application.Interfaces;
 using OnDuty.Application.Schedules.DTOs;
+using OnDuty.Domain.Duty;
 using OnDuty.Domain.Scheduling;
 
 namespace OnDuty.Application.Schedules.Queries;
@@ -39,11 +39,32 @@ public class GetWeekScheduleHandler(IAppDbContext context, TimeProvider timeProv
                 (shift, manager) => new ManagerShift(manager, shift))
             .ToListAsync(cancellationToken);
 
+        var roles = Enumerable.Range(0, 7)
+            .SelectMany(day => DayRoles.For(restaurant, shifts, weekStart.AddDays(day)))
+            .ToList();
+
+        var openingShiftIds = roles
+            .SelectMany(areaRoles => areaRoles.Openers)
+            .Select(opener => opener.Shift.Id)
+            .ToHashSet();
+
+        var closingShiftIds = roles
+            .SelectMany(areaRoles => areaRoles.Closers)
+            .Select(closer => closer.Shift.Id)
+            .ToHashSet();
+
         var weekShifts = shifts
             .OrderBy(managerShift => managerShift.Shift.Date)
             .ThenBy(managerShift => managerShift.Shift.Start)
             .ThenBy(managerShift => managerShift.Manager.Name)
-            .Select(managerShift => managerShift.ToPublicDto());
+            .Select(managerShift => new ScheduledShiftDto(
+                managerShift.Manager.Name,
+                managerShift.Manager.Area,
+                managerShift.Shift.Date,
+                managerShift.Shift.Start,
+                managerShift.Shift.End,
+                openingShiftIds.Contains(managerShift.Shift.Id),
+                closingShiftIds.Contains(managerShift.Shift.Id)));
 
         return Result<WeekScheduleDto>.Success(new WeekScheduleDto(restaurant.Name, today, weekStart, [.. weekShifts]));
     }
