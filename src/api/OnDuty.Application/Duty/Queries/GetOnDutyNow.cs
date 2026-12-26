@@ -24,8 +24,7 @@ public class GetOnDutyNowHandler(IAppDbContext context, TimeProvider timeProvide
             return Result<OnDutyNowDto>.Failure(new Error(ErrorKind.NotFound, "The restaurant was not found."));
         }
 
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(restaurant.TimeZoneId);
-        var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), timeZone).DateTime;
+        var localNow = timeProvider.LocalNow(restaurant);
         var today = DateOnly.FromDateTime(localNow);
 
         var shifts = await context.Shifts

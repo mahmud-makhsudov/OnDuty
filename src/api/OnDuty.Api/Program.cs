@@ -43,5 +43,6 @@ else
 
 app.MapHealthChecks("/api/health");
 app.MapDutyEndpoints();
+app.MapScheduleEndpoints();
 
 app.Run();
