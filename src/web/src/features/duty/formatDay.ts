@@ -1,3 +1,5 @@
+import { formatDate } from '../../lib/dates';
+
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
 export function formatDay(date: string, today: string): string {
@@ -11,10 +13,5 @@ export function formatDay(date: string, today: string): string {
     return 'Tomorrow';
   }
 
-  return new Date(date).toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  return formatDate(date);
 }

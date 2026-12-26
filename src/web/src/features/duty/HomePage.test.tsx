@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
 import type { OnDutyNow, PublicShift } from './types';
@@ -31,7 +32,9 @@ function renderPage() {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <HomePage slug="demo-kitchen" />
+      <MemoryRouter>
+        <HomePage slug="demo-kitchen" />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 

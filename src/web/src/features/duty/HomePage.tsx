@@ -1,6 +1,7 @@
 import { HomeScreen, type HomeRow, type HomeScreenState } from './HomeScreen';
 import { NotFoundPage } from '../../NotFoundPage';
 import { NotFoundError } from '../../lib/NotFoundError';
+import { homePath, schedulePath } from '../../lib/paths';
 import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
 import type { OnDutyNow, PublicShift } from './types';
@@ -24,7 +25,8 @@ export function HomePage({ slug }: { slug: string }) {
   return (
     <HomeScreen
       restaurantName={data?.restaurantName ?? 'OnDuty'}
-      homePath={`/r/${slug}`}
+      homePath={homePath(slug)}
+      schedulePath={schedulePath(slug)}
       state={state}
     />
   );

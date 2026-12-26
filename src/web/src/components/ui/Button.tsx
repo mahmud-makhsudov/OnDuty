@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
+import { Link, type LinkProps } from 'react-router';
 import { cn } from '../../lib/cn';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';
@@ -32,4 +33,14 @@ type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 export function ButtonLink({ variant = 'secondary', className, ...props }: ButtonLinkProps) {
   return <a className={cn(base, 'no-underline', variants[variant], className)} {...props} />;
+}
+
+type ButtonRouteLinkProps = LinkProps & { variant?: ButtonVariant };
+
+export function ButtonRouteLink({
+  variant = 'secondary',
+  className,
+  ...props
+}: ButtonRouteLinkProps) {
+  return <Link className={cn(base, 'no-underline', variants[variant], className)} {...props} />;
 }

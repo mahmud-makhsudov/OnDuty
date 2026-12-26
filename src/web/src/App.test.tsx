@@ -36,6 +36,32 @@ describe('App', () => {
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/restaurants/demo-kitchen/on-duty');
   });
 
+  it('opens the schedule of the week in the address', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        restaurantName: 'Demo Kitchen',
+        today: '2026-12-26',
+        weekStart: '2026-12-28',
+        shifts: [],
+      }),
+    );
+
+    openAddress('/r/demo-kitchen/schedule?week=2026-12-28');
+
+    expect(await screen.findByText('Dec 28 – Jan 3')).toBeInTheDocument();
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+      '/api/restaurants/demo-kitchen/schedule?week=2026-12-28',
+    );
+  });
+
+  it('opens the current week when the week in the address is not a date', () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}));
+
+    openAddress('/r/demo-kitchen/schedule?week=banana');
+
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/restaurants/demo-kitchen/schedule');
+  });
+
   it('says so at once when the restaurant does not exist', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

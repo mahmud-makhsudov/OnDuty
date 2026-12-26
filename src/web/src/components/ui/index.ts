@@ -1,5 +1,5 @@
 export { AppShell } from './AppShell';
-export { Button, ButtonLink } from './Button';
+export { Button, ButtonLink, ButtonRouteLink } from './Button';
 export type { ButtonVariant } from './Button';
 export { PhoneIcon, UserIcon } from './Icons';
 export { ManagerRow } from './ManagerRow';

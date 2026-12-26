@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { cn } from '../../lib/cn';
 
 export type NavItem = { label: string; href: string; active?: boolean };
@@ -12,11 +13,11 @@ type TopBarProps = {
 export function TopBar({ nav, title, action }: TopBarProps) {
   return (
     <header className="flex h-[60px] items-center justify-between gap-3 border-b border-line px-5">
-      <nav aria-label="Main" className="flex gap-4 text-sm">
+      <nav aria-label="Main" className="flex shrink-0 gap-4 text-sm">
         {nav.map((item) => (
-          <a
+          <Link
             key={item.href}
-            href={item.href}
+            to={item.href}
             aria-current={item.active ? 'page' : undefined}
             className={cn(
               'no-underline',
@@ -24,11 +25,13 @@ export function TopBar({ nav, title, action }: TopBarProps) {
             )}
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
-      <span className="truncate font-mono text-xs uppercase text-muted">{title}</span>
-      <div className="flex min-w-11 justify-end">{action}</div>
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="truncate font-mono text-xs uppercase text-muted">{title}</span>
+        {action}
+      </div>
     </header>
   );
 }
