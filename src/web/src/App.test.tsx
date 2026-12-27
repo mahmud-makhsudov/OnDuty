@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -12,6 +12,24 @@ function openAddress(address: string) {
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
+  );
+}
+
+function swipe(fromX: number, toX: number) {
+  fireEvent.touchStart(document.body, { touches: [{ clientX: fromX, clientY: 300 }] });
+  fireEvent.touchEnd(document.body, { changedTouches: [{ clientX: toX, clientY: 300 }] });
+}
+
+function answerWithTheRequestedWeek(url: RequestInfo | URL) {
+  const { searchParams } = new URL(String(url), 'http://localhost');
+
+  return Promise.resolve(
+    Response.json({
+      restaurantName: 'Demo Kitchen',
+      today: '2026-12-26',
+      weekStart: searchParams.get('week') ?? '2026-12-21',
+      shifts: [],
+    }),
   );
 }
 
@@ -61,6 +79,31 @@ describe('App', () => {
     openAddress('/r/demo-kitchen/schedule?week=banana');
 
     expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/restaurants/demo-kitchen/schedule');
+  });
+
+  it('moves to the next week on a swipe left and back on a swipe right', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(answerWithTheRequestedWeek);
+
+    openAddress('/r/demo-kitchen/schedule');
+    await screen.findByText('Dec 21 – 27');
+
+    swipe(300, 100);
+    expect(await screen.findByText('Dec 28 – Jan 3')).toBeInTheDocument();
+
+    swipe(100, 300);
+    expect(await screen.findByText('Dec 21 – 27')).toBeInTheDocument();
+  });
+
+  it('moves two weeks on two quick swipes', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(answerWithTheRequestedWeek);
+
+    openAddress('/r/demo-kitchen/schedule');
+    await screen.findByText('Dec 21 – 27');
+
+    swipe(300, 100);
+    swipe(300, 100);
+
+    expect(await screen.findByText('Jan 4 – 10')).toBeInTheDocument();
   });
 
   it('says so at once when the restaurant does not exist', async () => {
