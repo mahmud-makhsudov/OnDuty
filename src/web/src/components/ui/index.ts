@@ -2,6 +2,7 @@ export { AppShell } from './AppShell';
 export { Button, ButtonLink, ButtonRouteLink } from './Button';
 export type { ButtonVariant } from './Button';
 export { PhoneIcon, UserIcon } from './Icons';
+export { Logo } from './Logo';
 export { ManagerRow } from './ManagerRow';
 export type { ManagerRowProps } from './ManagerRow';
 export { PageHeader } from './PageHeader';

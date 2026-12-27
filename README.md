@@ -1,4 +1,4 @@
-# OnDuty
+# <img src="docs/images/logo.svg" alt="OnDuty" width="320">
 
 Shows restaurant staff which manager is on duty right now.
 
