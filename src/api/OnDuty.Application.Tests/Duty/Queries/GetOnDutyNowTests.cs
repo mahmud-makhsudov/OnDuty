@@ -31,7 +31,7 @@ public class GetOnDutyNowTests(DatabaseFixture database)
 
         var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 12, 0));
 
-        var expected = new PublicShiftDto("Maya Chen", Area.FrontOfHouse, _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0));
+        var expected = new OnDutyManagerDto("Maya Chen", Area.FrontOfHouse, _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0), Handover: null);
         Assert.Equal(expected, Assert.Single(result.Value.OnDuty));
         Assert.Empty(result.Value.NextUp);
     }
@@ -110,6 +110,36 @@ public class GetOnDutyNowTests(DatabaseFixture database)
         Assert.Equal("Maya Chen", Assert.Single(result.Value.OnDuty).ManagerName);
     }
 
+    [Fact]
+    public async Task A_manager_who_leaves_soon_shows_who_takes_over()
+    {
+        var restaurant = CreateRestaurant();
+        await SaveAsync(
+            restaurant,
+            ShiftOf(restaurant, "Maya Chen", _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+            ShiftOf(restaurant, "Jordan Reyes", _tuesday, new TimeOnly(16, 0), new TimeOnly(23, 0)));
+
+        var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 16, 45));
+
+        var maya = Assert.Single(result.Value.OnDuty, manager => manager.ManagerName == "Maya Chen");
+        var jordan = Assert.Single(result.Value.OnDuty, manager => manager.ManagerName == "Jordan Reyes");
+        Assert.Equal("Jordan Reyes", Assert.Single(maya.Handover!.TakingOver));
+        Assert.Null(jordan.Handover);
+    }
+
+    [Fact]
+    public async Task A_manager_who_leaves_soon_without_a_successor_has_an_empty_handover()
+    {
+        var restaurant = CreateRestaurant();
+        await SaveAsync(restaurant, ShiftOf(restaurant, "Maya Chen", _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)));
+
+        var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 16, 45));
+
+        var maya = Assert.Single(result.Value.OnDuty);
+        Assert.NotNull(maya.Handover);
+        Assert.Empty(maya.Handover.TakingOver);
+    }
+
     private async Task<Result<OnDutyNowDto>> AskAsync(string slug, DateTimeOffset now)
     {
         await using var context = database.CreateContext();
@@ -118,12 +148,12 @@ public class GetOnDutyNowTests(DatabaseFixture database)
         return await handler.Handle(new GetOnDutyNowQuery(slug), CancellationToken.None);
     }
 
-    private async Task SaveAsync(Restaurant restaurant, ManagerShift managerShift)
+    private async Task SaveAsync(Restaurant restaurant, params ManagerShift[] managerShifts)
     {
         await using var context = database.CreateContext();
         context.Restaurants.Add(restaurant);
-        context.Managers.Add(managerShift.Manager);
-        context.Shifts.Add(managerShift.Shift);
+        context.Managers.AddRange(managerShifts.Select(managerShift => managerShift.Manager));
+        context.Shifts.AddRange(managerShifts.Select(managerShift => managerShift.Shift));
         await context.SaveChangesAsync();
     }
 

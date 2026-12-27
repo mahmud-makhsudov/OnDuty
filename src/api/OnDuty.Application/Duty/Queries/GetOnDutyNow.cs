@@ -35,9 +35,25 @@ public class GetOnDutyNowHandler(IAppDbContext context, TimeProvider timeProvide
             .Join(context.Managers, shift => shift.ManagerId, manager => manager.Id, (shift, manager) => new ManagerShift(manager, shift))
             .ToListAsync(cancellationToken);
 
-        var currentlyOnDuty = OnDutyCalculator.CurrentlyOnDuty(restaurant, shifts, localNow).Select(shift => shift.ToPublicDto());
-        var nextUp = OnDutyCalculator.NextUp(restaurant, shifts, localNow).Select(shift => shift.ToPublicDto());
+        var currentlyOnDuty = OnDutyCalculator.CurrentlyOnDuty(restaurant, shifts, localNow)
+            .Select(managerShift => ToOnDutyManager(managerShift, shifts, localNow));
+
+        var nextUp = OnDutyCalculator.NextUp(restaurant, shifts, localNow)
+            .Select(managerShift => managerShift.ToPublicDto());
 
         return Result<OnDutyNowDto>.Success(new OnDutyNowDto(restaurant.Name, today, [.. currentlyOnDuty], [.. nextUp]));
+    }
+
+    private static OnDutyManagerDto ToOnDutyManager(ManagerShift managerShift, IReadOnlyList<ManagerShift> shifts, DateTime localNow)
+    {
+        var handover = HandoverCalculator.For(managerShift, shifts, localNow);
+
+        return new OnDutyManagerDto(
+            managerShift.Manager.Name,
+            managerShift.Manager.Area,
+            managerShift.Shift.Date,
+            managerShift.Shift.Start,
+            managerShift.Shift.End,
+            handover is null ? null : new HandoverDto([.. handover.TakingOver.Select(successor => successor.Manager.Name)]));
     }
 }
