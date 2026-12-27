@@ -3,6 +3,7 @@
   <!-- EF Core DbContext, entity configurations and migrations. Implements IAppDbContext from OnDuty.Application. -->
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 
