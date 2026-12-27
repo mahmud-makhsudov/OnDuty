@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { NotFoundPage } from '../../NotFoundPage';
 import { NotFoundError } from '../../lib/NotFoundError';
 import { addDays, formatDate, formatWeek, formatWeekday } from '../../lib/dates';
 import { homePath, schedulePath } from '../../lib/paths';
+import { useSwipe } from '../../lib/useSwipe';
 import { formatTime } from '../duty/formatTime';
 import type { Area } from '../duty/types';
 import { ScheduleScreen, type ScheduleRow, type ScheduleScreenState } from './ScheduleScreen';
@@ -18,6 +20,19 @@ type SchedulePageProps = {
 export function SchedulePage({ slug, week }: SchedulePageProps) {
   const { data, error, refetch } = useWeekSchedule(slug, week);
   const [chosenDate, setChosenDate] = useState<string>();
+  const navigate = useNavigate();
+
+  const requestedWeek = week ?? data?.weekStart;
+  const previousWeekPath = requestedWeek && schedulePath(slug, addDays(requestedWeek, -7));
+  const nextWeekPath = requestedWeek && schedulePath(slug, addDays(requestedWeek, 7));
+
+  useSwipe((direction) => {
+    const path = direction === 'left' ? nextWeekPath : previousWeekPath;
+
+    if (data && path) {
+      void navigate(path);
+    }
+  });
 
   if (error instanceof NotFoundError) {
     return <NotFoundPage />;
@@ -25,7 +40,7 @@ export function SchedulePage({ slug, week }: SchedulePageProps) {
 
   let state: ScheduleScreenState = { status: 'loading' };
 
-  if (data) {
+  if (data && previousWeekPath && nextWeekPath) {
     const dates = datesOf(data.weekStart);
     const selectedDate = pickDate(data, dates, chosenDate);
 
@@ -33,8 +48,8 @@ export function SchedulePage({ slug, week }: SchedulePageProps) {
       status: 'ready',
       title: titleOf(dates, data.today),
       weekLabel: formatWeek(data.weekStart),
-      previousWeekPath: schedulePath(slug, addDays(data.weekStart, -7)),
-      nextWeekPath: schedulePath(slug, addDays(data.weekStart, 7)),
+      previousWeekPath,
+      nextWeekPath,
       days: dates.map((date) => ({
         date,
         label: formatDate(date),
