@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { HomeScreen, type HomeScreenState } from './HomeScreen';
 
 const maya = { id: '1', name: 'Maya Chen', detail: 'Until 5:00 PM' };
-const jordan = { id: '2', name: 'Jordan Reyes', detail: 'Today at 4:00 PM' };
+const jordan = {
+  id: '2',
+  name: 'Jordan Reyes',
+  area: 'Front of house',
+  day: 'Today',
+  time: '4:00 PM',
+};
 
 function renderScreen(state: HomeScreenState) {
   render(
@@ -40,6 +46,7 @@ describe('HomeScreen', () => {
       frontOfHouse: [maya],
       backOfHouse: [],
       nextUp: [jordan],
+      today: 'Fri, Dec 25',
       updatedAt: '2:52 PM',
     });
 
@@ -56,10 +63,15 @@ describe('HomeScreen', () => {
       frontOfHouse: [],
       backOfHouse: [],
       nextUp: [jordan],
+      today: 'Fri, Dec 25',
       updatedAt: '3:10 AM',
     });
 
-    expect(screen.getByText('Nobody is on duty right now.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Off duty' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See this week’s schedule' })).toHaveAttribute(
+      'href',
+      '/r/demo-kitchen/schedule',
+    );
     expect(screen.getByText('Next on duty')).toBeInTheDocument();
     expect(screen.getByText('Jordan Reyes')).toBeInTheDocument();
   });

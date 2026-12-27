@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatDate, formatWeek, isDate } from './dates';
+import { addDays, formatDate, formatWeek, formatWeekday, isDate } from './dates';
 
 describe('addDays', () => {
   it.each([
@@ -15,6 +15,12 @@ describe('addDays', () => {
 describe('formatDate', () => {
   it('shows the weekday, month and day', () => {
     expect(formatDate('2026-12-21')).toBe('Mon, Dec 21');
+  });
+});
+
+describe('formatWeekday', () => {
+  it('shows the short weekday', () => {
+    expect(formatWeekday('2026-12-21')).toBe('Mon');
   });
 });
 

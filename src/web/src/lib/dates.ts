@@ -9,6 +9,10 @@ export function formatDate(date: string): string {
   return format(date, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
+export function formatWeekday(date: string): string {
+  return format(date, { weekday: 'short' });
+}
+
 export function formatWeek(weekStart: string): string {
   const weekEnd = addDays(weekStart, 6);
   const sameMonth = weekStart.slice(0, 7) === weekEnd.slice(0, 7);

@@ -1,15 +1,12 @@
+import { useState } from 'react';
 import { NotFoundPage } from '../../NotFoundPage';
 import { NotFoundError } from '../../lib/NotFoundError';
-import { addDays, formatDate, formatWeek } from '../../lib/dates';
+import { addDays, formatDate, formatWeek, formatWeekday } from '../../lib/dates';
 import { homePath, schedulePath } from '../../lib/paths';
 import { formatTime } from '../duty/formatTime';
 import type { Area } from '../duty/types';
-import {
-  ScheduleScreen,
-  type ScheduleDay,
-  type ScheduleRow,
-  type ScheduleScreenState,
-} from './ScheduleScreen';
+import { ScheduleScreen, type ScheduleRow, type ScheduleScreenState } from './ScheduleScreen';
+import { firstHourOf, hourLabels, toShiftBar } from './shiftBar';
 import type { ScheduledShift, WeekSchedule } from './types';
 import { useWeekSchedule } from './useWeekSchedule';
 
@@ -20,6 +17,7 @@ type SchedulePageProps = {
 
 export function SchedulePage({ slug, week }: SchedulePageProps) {
   const { data, error, refetch } = useWeekSchedule(slug, week);
+  const [chosenDate, setChosenDate] = useState<string>();
 
   if (error instanceof NotFoundError) {
     return <NotFoundPage />;
@@ -28,7 +26,26 @@ export function SchedulePage({ slug, week }: SchedulePageProps) {
   let state: ScheduleScreenState = { status: 'loading' };
 
   if (data) {
-    state = readyState(data, slug);
+    const dates = datesOf(data.weekStart);
+    const selectedDate = pickDate(data, dates, chosenDate);
+
+    state = {
+      status: 'ready',
+      title: titleOf(dates, data.today),
+      weekLabel: formatWeek(data.weekStart),
+      previousWeekPath: schedulePath(slug, addDays(data.weekStart, -7)),
+      nextWeekPath: schedulePath(slug, addDays(data.weekStart, 7)),
+      days: dates.map((date) => ({
+        date,
+        label: formatDate(date),
+        weekday: formatWeekday(date),
+        dayOfMonth: Number(date.slice(-2)),
+        isToday: date === data.today,
+        isSelected: date === selectedDate,
+      })),
+      onSelectDay: setChosenDate,
+      ...shiftsOf(selectedDate, data),
+    };
   } else if (error) {
     state = { status: 'error', onRetry: () => void refetch() };
   }
@@ -43,38 +60,51 @@ export function SchedulePage({ slug, week }: SchedulePageProps) {
   );
 }
 
-function readyState(schedule: WeekSchedule, slug: string): ScheduleScreenState {
-  const { weekStart } = schedule;
-  const dates = [0, 1, 2, 3, 4, 5, 6].map((day) => addDays(weekStart, day));
-
-  return {
-    status: 'ready',
-    weekLabel: formatWeek(weekStart),
-    previousWeekPath: schedulePath(slug, addDays(weekStart, -7)),
-    nextWeekPath: schedulePath(slug, addDays(weekStart, 7)),
-    days: dates.map((date) => toDay(date, schedule)),
-  };
+function datesOf(weekStart: string): string[] {
+  return [0, 1, 2, 3, 4, 5, 6].map((day) => addDays(weekStart, day));
 }
 
-function toDay(date: string, { today, shifts }: WeekSchedule): ScheduleDay {
+function pickDate(schedule: WeekSchedule, dates: string[], chosenDate?: string): string {
+  if (chosenDate && dates.includes(chosenDate)) {
+    return chosenDate;
+  }
+
+  return dates.includes(schedule.today) ? schedule.today : schedule.weekStart;
+}
+
+function titleOf(dates: string[], today: string): string {
+  if (dates.includes(today)) {
+    return 'This week';
+  }
+
+  if (dates.includes(addDays(today, 7))) {
+    return 'Next week';
+  }
+
+  return dates.includes(addDays(today, -7)) ? 'Last week' : 'Schedule';
+}
+
+function shiftsOf(date: string, { shifts }: WeekSchedule) {
+  const firstHour = firstHourOf(shifts);
   const rowsOf = (area: Area) =>
-    shifts.filter((shift) => shift.date === date && shift.area === area).map(toRow);
+    shifts
+      .filter((shift) => shift.date === date && shift.area === area)
+      .map((shift) => toRow(shift, firstHour));
 
   return {
-    id: date,
-    label: formatDate(date),
-    isToday: date === today,
     frontOfHouse: rowsOf('FrontOfHouse'),
     backOfHouse: rowsOf('BackOfHouse'),
+    hourLabels: hourLabels(firstHour),
   };
 }
 
-function toRow({ managerName, start, end, isOpening, isClosing }: ScheduledShift): ScheduleRow {
+function toRow(shift: ScheduledShift, firstHour: number): ScheduleRow {
   return {
-    id: `${managerName}-${start}`,
-    name: managerName,
-    time: `${formatTime(start)} – ${formatTime(end)}`,
-    isOpening,
-    isClosing,
+    id: `${shift.managerName}-${shift.start}`,
+    name: shift.managerName,
+    time: `${formatTime(shift.start)} – ${formatTime(shift.end)}`,
+    bar: toShiftBar(shift.start, shift.end, firstHour),
+    isOpening: shift.isOpening,
+    isClosing: shift.isClosing,
   };
 }

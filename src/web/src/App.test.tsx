@@ -49,6 +49,7 @@ describe('App', () => {
     openAddress('/r/demo-kitchen/schedule?week=2026-12-28');
 
     expect(await screen.findByText('Dec 28 – Jan 3')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Next week' })).toBeInTheDocument();
     expect(fetchSpy.mock.calls[0]?.[0]).toBe(
       '/api/restaurants/demo-kitchen/schedule?week=2026-12-28',
     );

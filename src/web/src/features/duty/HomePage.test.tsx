@@ -85,7 +85,10 @@ describe('HomePage', () => {
     renderPage();
 
     expect(await screen.findByText('Jordan Reyes')).toBeInTheDocument();
-    expect(screen.getByText('Tomorrow at 4:00 PM')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Off duty' })).toBeInTheDocument();
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      'Jordan ReyesFront of house4:00 PMTomorrow',
+    );
   });
 
   it('loads again when the visitor tries again after an error', async () => {

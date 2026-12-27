@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SchedulePage } from './SchedulePage';
@@ -39,8 +39,8 @@ function renderPage() {
   );
 }
 
-function sectionOf(day: string) {
-  return within(screen.getByRole('heading', { name: day }).closest('section')!);
+function sectionOf(title: string) {
+  return within(screen.getByRole('heading', { name: title }).closest('section')!);
 }
 
 describe('SchedulePage', () => {
@@ -48,20 +48,42 @@ describe('SchedulePage', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows seven days with every shift on its own day', async () => {
+  it('opens on today', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(schedule));
 
     renderPage();
-    await screen.findByText('Dec 28 – Jan 3');
+    await screen.findByRole('heading', { name: 'This week' });
 
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(7);
-    expect(sectionOf('Mon, Dec 28').getByText('Front of house')).toBeInTheDocument();
-    expect(sectionOf('Mon, Dec 28').getByRole('listitem')).toHaveTextContent(
+    expect(screen.getByText('Dec 28 – Jan 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mon, Dec 28', pressed: true })).toBeInTheDocument();
+    expect(sectionOf('Front of house').getByRole('listitem')).toHaveTextContent(
       'Maya ChenOpening9:00 AM – 5:00 PM',
     );
-    expect(sectionOf('Mon, Dec 28').getByText('Today')).toBeInTheDocument();
-    expect(sectionOf('Sun, Jan 3').getByText('Back of house')).toBeInTheDocument();
-    expect(sectionOf('Tue, Dec 29').getByText('Nobody scheduled')).toBeInTheDocument();
+    expect(sectionOf('Back of house').getByText('Nobody scheduled')).toBeInTheDocument();
+  });
+
+  it('shows the shifts of the day that is picked', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(schedule));
+
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sun, Jan 3' }));
+
+    expect(screen.getByRole('button', { name: 'Sun, Jan 3', pressed: true })).toBeInTheDocument();
+    expect(sectionOf('Back of house').getByText('Priya Nair')).toBeInTheDocument();
+    expect(screen.queryByText('Maya Chen')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['2026-12-21', 'Next week', 'Mon, Dec 28'],
+    ['2027-01-04', 'Last week', 'Mon, Dec 28'],
+    ['2027-02-01', 'Schedule', 'Mon, Dec 28'],
+  ])('opens on Monday when today is %s: %s', async (today, title, monday) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ...schedule, today }));
+
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: monday, pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
   });
 
   it('links to the weeks before and after', async () => {
