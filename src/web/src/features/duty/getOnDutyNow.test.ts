@@ -13,6 +13,7 @@ const answer: OnDutyNow = {
       date: '2026-12-25',
       start: '09:00:00',
       end: '17:00:00',
+      handover: null,
     },
   ],
   nextUp: [],
