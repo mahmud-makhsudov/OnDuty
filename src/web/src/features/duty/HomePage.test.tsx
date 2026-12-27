@@ -3,19 +3,20 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
-import type { OnDutyNow, PublicShift } from './types';
+import type { OnDutyManager, OnDutyNow, PublicShift } from './types';
 
-const maya: PublicShift = {
+const maya: OnDutyManager = {
   managerName: 'Maya Chen',
   area: 'FrontOfHouse',
   date: '2026-12-25',
   start: '09:00:00',
   end: '17:00:00',
+  handover: null,
 };
-const priya: PublicShift = { ...maya, managerName: 'Priya Nair', area: 'BackOfHouse' };
+const priya: OnDutyManager = { ...maya, managerName: 'Priya Nair', area: 'BackOfHouse' };
 const jordan: PublicShift = {
-  ...maya,
   managerName: 'Jordan Reyes',
+  area: 'FrontOfHouse',
   date: '2026-12-26',
   start: '16:00:00',
   end: '23:30:00',
@@ -62,6 +63,20 @@ describe('HomePage', () => {
     expect(sectionOf('Front of house').getByText('Until 5:00 PM')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Now' })).toHaveAttribute('href', '/r/demo-kitchen');
     expect(sectionOf('Back of house').getByText('Priya Nair')).toBeInTheDocument();
+  });
+
+  it.each([
+    [['Jordan Reyes'], 'Leaves 5:00 PM → Jordan Reyes'],
+    [['Alex Kim', 'Jordan Reyes'], 'Leaves 5:00 PM → Alex Kim, Jordan Reyes'],
+    [[], 'Leaves 5:00 PM'],
+  ])('highlights a manager who leaves soon: %j', async (takingOver, expected) => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      apiAnswers({ onDuty: [{ ...maya, handover: { takingOver } }], nextUp: [] }),
+    );
+
+    renderPage();
+
+    expect(await screen.findByText(expected)).toHaveClass('text-warn');
   });
 
   it('shows who starts next when nobody is on duty', async () => {

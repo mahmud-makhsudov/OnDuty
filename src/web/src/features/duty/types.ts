@@ -8,9 +8,13 @@ export type PublicShift = {
   end: string;
 };
 
+export type OnDutyManager = PublicShift & {
+  handover: { takingOver: string[] } | null;
+};
+
 export type OnDutyNow = {
   restaurantName: string;
   today: string;
-  onDuty: PublicShift[];
+  onDuty: OnDutyManager[];
   nextUp: PublicShift[];
 };

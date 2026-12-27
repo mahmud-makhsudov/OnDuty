@@ -13,6 +13,7 @@ export type HomeRow = {
   id: string;
   name: string;
   detail: string;
+  detailTone?: 'normal' | 'warn';
 };
 
 export type HomeScreenState =
@@ -109,7 +110,13 @@ function AreaSection({ title, rows }: { title: string; rows: HomeRow[] }) {
 
 function Rows({ rows, onDuty }: { rows: HomeRow[]; onDuty: boolean }) {
   return rows.map((row) => (
-    <ManagerRow key={row.id} name={row.name} detail={row.detail} onDuty={onDuty} />
+    <ManagerRow
+      key={row.id}
+      name={row.name}
+      detail={row.detail}
+      detailTone={row.detailTone}
+      onDuty={onDuty}
+    />
   ));
 }
 

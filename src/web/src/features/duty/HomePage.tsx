@@ -4,7 +4,7 @@ import { NotFoundError } from '../../lib/NotFoundError';
 import { homePath, schedulePath } from '../../lib/paths';
 import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
-import type { OnDutyNow, PublicShift } from './types';
+import type { OnDutyManager, OnDutyNow, PublicShift } from './types';
 import { useOnDutyNow } from './useOnDutyNow';
 
 export function HomePage({ slug }: { slug: string }) {
@@ -45,8 +45,18 @@ function readyState({ today, onDuty, nextUp }: OnDutyNow, loadedAt: number): Hom
   };
 }
 
-function toOnDutyRow(shift: PublicShift): HomeRow {
-  return { id: rowId(shift), name: shift.managerName, detail: `Until ${formatTime(shift.end)}` };
+function toOnDutyRow(manager: OnDutyManager): HomeRow {
+  const row = { id: rowId(manager), name: manager.managerName };
+  const endTime = formatTime(manager.end);
+
+  if (manager.handover === null) {
+    return { ...row, detail: `Until ${endTime}` };
+  }
+
+  const { takingOver } = manager.handover;
+  const successors = takingOver.length > 0 ? ` → ${takingOver.join(', ')}` : '';
+
+  return { ...row, detail: `Leaves ${endTime}${successors}`, detailTone: 'warn' };
 }
 
 function toNextUpRow(shift: PublicShift, today: string): HomeRow {
