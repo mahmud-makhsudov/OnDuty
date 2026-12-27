@@ -6,7 +6,7 @@ export type NavItem = { label: string; href: string; active?: boolean };
 
 type TopBarProps = {
   nav: NavItem[];
-  title: string;
+  title?: string;
   action?: ReactNode;
 };
 
@@ -29,7 +29,7 @@ export function TopBar({ nav, title, action }: TopBarProps) {
         ))}
       </nav>
       <div className="flex min-w-0 items-center gap-3">
-        <span className="truncate font-mono text-xs uppercase text-muted">{title}</span>
+        {title && <span className="truncate font-mono text-xs uppercase text-muted">{title}</span>}
         {action}
       </div>
     </header>
