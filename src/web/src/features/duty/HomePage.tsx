@@ -1,6 +1,7 @@
-import { HomeScreen, type HomeRow, type HomeScreenState } from './HomeScreen';
+import { HomeScreen, type HomeRow, type HomeScreenState, type NextUpRow } from './HomeScreen';
 import { NotFoundPage } from '../../NotFoundPage';
 import { NotFoundError } from '../../lib/NotFoundError';
+import { formatDate } from '../../lib/dates';
 import { homePath, schedulePath } from '../../lib/paths';
 import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
@@ -38,6 +39,7 @@ function readyState({ today, onDuty, nextUp }: OnDutyNow, loadedAt: number): Hom
     frontOfHouse: onDuty.filter((shift) => shift.area === 'FrontOfHouse').map(toOnDutyRow),
     backOfHouse: onDuty.filter((shift) => shift.area === 'BackOfHouse').map(toOnDutyRow),
     nextUp: nextUp.map((shift) => toNextUpRow(shift, today)),
+    today: formatDate(today),
     updatedAt: new Date(loadedAt).toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
@@ -59,11 +61,13 @@ function toOnDutyRow(manager: OnDutyManager): HomeRow {
   return { ...row, detail: `Leaves ${endTime}${successors}`, detailTone: 'warn' };
 }
 
-function toNextUpRow(shift: PublicShift, today: string): HomeRow {
+function toNextUpRow(shift: PublicShift, today: string): NextUpRow {
   return {
     id: rowId(shift),
     name: shift.managerName,
-    detail: `${formatDay(shift.date, today)} at ${formatTime(shift.start)}`,
+    area: shift.area === 'FrontOfHouse' ? 'Front of house' : 'Back of house',
+    day: formatDay(shift.date, today),
+    time: formatTime(shift.start),
   };
 }
 

@@ -4,6 +4,7 @@ export type { ButtonVariant } from './Button';
 export { PhoneIcon, UserIcon } from './Icons';
 export { ManagerRow } from './ManagerRow';
 export type { ManagerRowProps } from './ManagerRow';
+export { PageHeader } from './PageHeader';
 export { QuickTextChips } from './QuickTextChips';
 export { Section } from './Section';
 export { StatusDot } from './StatusDot';

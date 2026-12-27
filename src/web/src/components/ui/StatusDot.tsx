@@ -3,7 +3,7 @@ import { cn } from '../../lib/cn';
 export type StatusTone = 'signal' | 'warn' | 'muted';
 
 const tones: Record<StatusTone, string> = {
-  signal: 'bg-signal',
+  signal: 'bg-signal motion-safe:animate-beacon',
   warn: 'bg-warn',
   muted: 'bg-muted',
 };

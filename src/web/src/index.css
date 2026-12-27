@@ -8,12 +8,25 @@
   --color-line: #262626;
   --color-paper: #faf9f5;
   --color-muted: #a3a29c;
+  --color-dim: #74736e;
   --color-signal: #4ade80;
   --color-warn: #e8c468;
 
   --font-display: 'Anton', Impact, sans-serif;
   --font-sans: 'Inter Tight', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --animate-beacon: beacon 3s ease-out infinite;
+
+  @keyframes beacon {
+    0% {
+      box-shadow: 0 0 0 0 rgb(74 222 128 / 60%);
+    }
+    60%,
+    100% {
+      box-shadow: 0 0 0 8px rgb(74 222 128 / 0%);
+    }
+  }
 }
 
 html {

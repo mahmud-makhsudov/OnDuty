@@ -1,27 +1,25 @@
-import {
-  AppShell,
-  Button,
-  ButtonRouteLink,
-  DisplayHeading,
-  MonoLabel,
-  TopBar,
-} from '../../components/ui';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { AppShell, Button, MonoLabel, PageHeader, Section, TopBar } from '../../components/ui';
 import { cn } from '../../lib/cn';
+import type { ShiftBar } from './shiftBar';
 
 export type ScheduleRow = {
   id: string;
   name: string;
   time: string;
+  bar: ShiftBar;
   isOpening: boolean;
   isClosing: boolean;
 };
 
-export type ScheduleDay = {
-  id: string;
+export type DayTab = {
+  date: string;
   label: string;
+  weekday: string;
+  dayOfMonth: number;
   isToday: boolean;
-  frontOfHouse: ScheduleRow[];
-  backOfHouse: ScheduleRow[];
+  isSelected: boolean;
 };
 
 export type ScheduleScreenState =
@@ -29,10 +27,15 @@ export type ScheduleScreenState =
   | { status: 'error'; onRetry: () => void }
   | {
       status: 'ready';
+      title: string;
       weekLabel: string;
       previousWeekPath: string;
       nextWeekPath: string;
-      days: ScheduleDay[];
+      days: DayTab[];
+      onSelectDay: (date: string) => void;
+      frontOfHouse: ScheduleRow[];
+      backOfHouse: ScheduleRow[];
+      hourLabels: string[];
     };
 
 type ScheduleScreenProps = {
@@ -60,7 +63,6 @@ export function ScheduleScreen({
         />
       }
     >
-      <DisplayHeading className="mt-2 mb-6">Schedule</DisplayHeading>
       <ScheduleContent state={state} />
     </AppShell>
   );
@@ -69,103 +71,142 @@ export function ScheduleScreen({
 function ScheduleContent({ state }: { state: ScheduleScreenState }) {
   if (state.status === 'loading') {
     return (
-      <p role="status">
-        <MonoLabel>Loading…</MonoLabel>
-      </p>
+      <>
+        <PageHeader title="Schedule" />
+        <p role="status">
+          <MonoLabel>Loading…</MonoLabel>
+        </p>
+      </>
     );
   }
 
   if (state.status === 'error') {
     return (
-      <div role="alert" className="flex flex-col items-start gap-4 border-t border-line pt-4">
-        <p>We couldn’t load the schedule. Check your connection and try again.</p>
-        <Button variant="primary" onClick={state.onRetry}>
-          Try again
-        </Button>
-      </div>
+      <>
+        <PageHeader title="Schedule" />
+        <div role="alert" className="flex flex-col items-start gap-4 border-t border-line pt-4">
+          <p>We couldn’t load the schedule. Check your connection and try again.</p>
+          <Button variant="primary" onClick={state.onRetry}>
+            Try again
+          </Button>
+        </div>
+      </>
     );
   }
 
   return (
     <>
-      <nav aria-label="Week" className="mb-6 flex items-center justify-between gap-3">
-        <ButtonRouteLink
-          to={state.previousWeekPath}
-          aria-label="Previous week"
-          className="w-11 px-0"
-        >
-          ←
-        </ButtonRouteLink>
-        <span className="text-lg font-medium">{state.weekLabel}</span>
-        <ButtonRouteLink to={state.nextWeekPath} aria-label="Next week" className="w-11 px-0">
-          →
-        </ButtonRouteLink>
-      </nav>
-      <div className="flex flex-col gap-8">
-        {state.days.map((day) => (
-          <Day key={day.id} day={day} />
+      <PageHeader title={state.title}>
+        <nav aria-label="Week" className="flex flex-1 items-center justify-between">
+          <WeekLink to={state.previousWeekPath} label="Previous week">
+            ← Prev
+          </WeekLink>
+          <MonoLabel>{state.weekLabel}</MonoLabel>
+          <WeekLink to={state.nextWeekPath} label="Next week">
+            Next →
+          </WeekLink>
+        </nav>
+      </PageHeader>
+      <DayStrip days={state.days} onSelectDay={state.onSelectDay} />
+      <div className="mt-6 mb-8 flex flex-col gap-6">
+        <AreaSection title="Front of house" rows={state.frontOfHouse} />
+        <AreaSection title="Back of house" rows={state.backOfHouse} />
+      </div>
+      <div aria-hidden="true" className="mt-auto flex justify-between">
+        {state.hourLabels.map((label, index) => (
+          <MonoLabel key={index}>{label}</MonoLabel>
         ))}
       </div>
     </>
   );
 }
 
-function Day({ day }: { day: ScheduleDay }) {
-  const nobodyScheduled = day.frontOfHouse.length === 0 && day.backOfHouse.length === 0;
-
+function WeekLink({ to, label, children }: { to: string; label: string; children: ReactNode }) {
   return (
-    <section aria-current={day.isToday ? 'date' : undefined}>
-      <div
-        className={cn(
-          'flex items-center justify-between border-b pb-2',
-          day.isToday ? 'border-paper' : 'border-line',
-        )}
-      >
-        <h2 className="text-lg font-medium">{day.label}</h2>
-        {day.isToday && (
-          <span className="rounded bg-paper px-2 py-0.5 font-mono text-xs font-medium text-ink uppercase">
-            Today
-          </span>
-        )}
-      </div>
-      {nobodyScheduled ? (
-        <p className="pt-3 text-muted">Nobody scheduled</p>
-      ) : (
-        <>
-          <AreaRows title="Front of house" rows={day.frontOfHouse} />
-          <AreaRows title="Back of house" rows={day.backOfHouse} />
-        </>
-      )}
-    </section>
+    <Link
+      to={to}
+      aria-label={label}
+      className="flex h-11 items-center font-mono text-xs text-muted uppercase no-underline hover:text-paper"
+    >
+      {children}
+    </Link>
   );
 }
 
-function AreaRows({ title, rows }: { title: string; rows: ScheduleRow[] }) {
-  if (rows.length === 0) {
-    return null;
-  }
+type DayStripProps = {
+  days: DayTab[];
+  onSelectDay: (date: string) => void;
+};
 
+function DayStrip({ days, onSelectDay }: DayStripProps) {
   return (
-    <div className="pt-3">
-      <h3>
-        <MonoLabel>{title}</MonoLabel>
-      </h3>
-      <ul>
-        {rows.map((row) => (
-          <li key={row.id} className="flex items-baseline justify-between gap-3 py-1.5">
-            <span className="min-w-0">
-              {row.name}
-              {row.isOpening && <Tag>Opening</Tag>}
-              {row.isClosing && <Tag>Closing</Tag>}
-            </span>
-            <span className="shrink-0 font-mono text-xs">{row.time}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="grid grid-cols-7 divide-x divide-line border-y border-line">
+      {days.map((day) => (
+        <button
+          key={day.date}
+          type="button"
+          aria-label={day.label}
+          aria-pressed={day.isSelected}
+          aria-current={day.isToday ? 'date' : undefined}
+          onClick={() => onSelectDay(day.date)}
+          className={cn(
+            'flex h-14 cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors',
+            dayColors(day),
+          )}
+        >
+          <span className="font-mono text-[10px] uppercase">{day.weekday}</span>
+          <span className="font-medium">{day.dayOfMonth}</span>
+        </button>
+      ))}
     </div>
   );
 }
 
+function dayColors({ isSelected, isToday }: DayTab): string {
+  if (isSelected) {
+    return 'bg-paper text-ink';
+  }
+
+  return isToday ? 'text-paper' : 'text-muted hover:text-paper';
+}
+
+function AreaSection({ title, rows }: { title: string; rows: ScheduleRow[] }) {
+  return (
+    <Section title={title}>
+      {rows.length > 0 ? (
+        <ul>
+          {rows.map((row) => (
+            <ShiftRow key={row.id} row={row} />
+          ))}
+        </ul>
+      ) : (
+        <p className="border-b border-line py-3.5 text-muted">Nobody scheduled</p>
+      )}
+    </Section>
+  );
+}
+
+function ShiftRow({ row }: { row: ScheduleRow }) {
+  return (
+    <li className="flex flex-col gap-2.5 border-b border-line py-3.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="min-w-0 text-lg font-medium">
+          {row.name}
+          {row.isOpening && <Tag>Opening</Tag>}
+          {row.isClosing && <Tag>Closing</Tag>}
+        </span>
+        <MonoLabel className="shrink-0">{row.time}</MonoLabel>
+      </div>
+      <div aria-hidden="true" className="relative h-1 bg-raised">
+        <div
+          className="absolute inset-y-0 bg-paper"
+          style={{ left: `${row.bar.left}%`, width: `${row.bar.width}%` }}
+        />
+      </div>
+    </li>
+  );
+}
+
 function Tag({ children }: { children: string }) {
-  return <span className="ml-2 font-mono text-xs text-muted uppercase">{children}</span>;
+  return <MonoLabel className="ml-2 font-normal">{children}</MonoLabel>;
 }
