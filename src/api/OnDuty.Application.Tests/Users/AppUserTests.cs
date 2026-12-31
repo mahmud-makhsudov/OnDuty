@@ -65,6 +65,24 @@ public class AppUserTests
         Assert.Null(user.RestaurantId);
     }
 
+    [Fact]
+    public void Approve_gives_waiting_staff_access()
+    {
+        var user = new AppUser(Email, DisplayName, UserRole.Staff, _restaurantId);
+
+        user.Approve();
+
+        Assert.Equal(UserStatus.Approved, user.Status);
+    }
+
+    [Fact]
+    public void Approve_rejects_a_user_who_is_not_waiting()
+    {
+        var user = new AppUser(Email, DisplayName, UserRole.Admin, _restaurantId);
+
+        Assert.Throws<InvalidOperationException>(user.Approve);
+    }
+
     [Theory]
     [InlineData(UserRole.Staff)]
     [InlineData(UserRole.Admin)]

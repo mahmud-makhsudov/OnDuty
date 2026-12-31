@@ -5,5 +5,6 @@ public enum ErrorKind
     NotFound,
     Conflict,
     Validation,
-    Forbidden
+    Forbidden,
+    Unauthorized
 }
