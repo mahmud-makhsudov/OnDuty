@@ -1,8 +1,11 @@
 using System.Text.Json.Serialization;
 using Mediator;
+using Microsoft.AspNetCore.Identity;
+using OnDuty.Api.Authentication;
 using OnDuty.Api.Endpoints;
 using OnDuty.Application.Core;
 using OnDuty.Persistence;
+using OnDuty.Persistence.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +16,7 @@ var connectionString = builder.Configuration.GetConnectionString("OnDuty")
     ?? throw new InvalidOperationException("The connection string 'OnDuty' is missing.");
 
 builder.Services.AddPersistence(connectionString);
+builder.Services.AddCookieSignIn(builder.Environment.IsDevelopment());
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddMediator((MediatorOptions options) =>
@@ -33,7 +37,9 @@ if (app.Environment.IsDevelopment())
 
     await using var scope = app.Services.CreateAsyncScope();
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
     await DemoData.SeedAsync(context, DateOnly.FromDateTime(DateTime.Now));
+    await DemoUsers.SeedAsync(context, userManager);
 }
 else
 {
@@ -41,8 +47,12 @@ else
     app.UseHttpsRedirection();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapHealthChecks("/api/health");
 app.MapDutyEndpoints();
 app.MapScheduleEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();

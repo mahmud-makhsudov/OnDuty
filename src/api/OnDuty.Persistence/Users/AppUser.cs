@@ -48,6 +48,16 @@ public class AppUser : IdentityUser<Guid>
 
     public UserStatus Status { get; private set; }
 
+    public void Approve()
+    {
+        if (Status != UserStatus.PendingApproval)
+        {
+            throw new InvalidOperationException("Only a user who is waiting for approval can be approved.");
+        }
+
+        Status = UserStatus.Approved;
+    }
+
     private static string ValidatedDisplayName(string displayName)
     {
         if (string.IsNullOrWhiteSpace(displayName))
