@@ -55,7 +55,11 @@ function readyState({ today, onDuty, nextUp }: OnDutyNow, loadedAt: number): Hom
 }
 
 function toOnDutyRow(manager: OnDutyManager): HomeRow {
-  const row = { id: rowId(manager), name: manager.managerName };
+  const row = {
+    id: rowId(manager),
+    name: manager.managerName,
+    phone: manager.phoneNumber ?? undefined,
+  };
   const endTime = formatTime(manager.end);
 
   if (manager.handover === null) {

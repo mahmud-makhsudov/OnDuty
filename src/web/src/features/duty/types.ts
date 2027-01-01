@@ -9,6 +9,7 @@ export type Shift = {
 };
 
 export type OnDutyManager = Shift & {
+  phoneNumber: string | null;
   handover: { takingOver: string[] } | null;
 };
 

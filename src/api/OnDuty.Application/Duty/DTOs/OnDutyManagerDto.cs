@@ -8,4 +8,5 @@ public record OnDutyManagerDto(
     DateOnly Date,
     TimeOnly Start,
     TimeOnly End,
+    string? PhoneNumber,
     HandoverDto? Handover);

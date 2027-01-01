@@ -11,6 +11,7 @@ const maya: OnDutyManager = {
   date: '2026-12-25',
   start: '09:00:00',
   end: '17:00:00',
+  phoneNumber: '+14165550101',
   handover: null,
 };
 const priya: OnDutyManager = { ...maya, managerName: 'Priya Nair', area: 'BackOfHouse' };
@@ -63,6 +64,32 @@ describe('HomePage', () => {
     expect(sectionOf('Front of house').getByText('Until 5:00 PM')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Now' })).toHaveAttribute('href', '/r/demo-kitchen');
     expect(sectionOf('Back of house').getByText('Priya Nair')).toBeInTheDocument();
+  });
+
+  it('lets staff call and text a manager on duty', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(apiAnswers({ onDuty: [maya], nextUp: [] }));
+
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Call Maya Chen' })).toHaveAttribute(
+      'href',
+      'tel:+14165550101',
+    );
+    expect(screen.getByRole('link', { name: 'Text Maya Chen' })).toHaveAttribute(
+      'href',
+      'sms:+14165550101',
+    );
+  });
+
+  it('shows a manager without a phone number, but no way to reach them', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      apiAnswers({ onDuty: [{ ...maya, phoneNumber: null }], nextUp: [] }),
+    );
+
+    renderPage();
+
+    expect(await screen.findByText('Maya Chen')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Maya Chen/ })).not.toBeInTheDocument();
   });
 
   it.each([
