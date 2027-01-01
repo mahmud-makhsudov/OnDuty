@@ -54,5 +54,6 @@ app.MapHealthChecks("/api/health");
 app.MapDutyEndpoints();
 app.MapScheduleEndpoints();
 app.MapAuthEndpoints();
+app.MapRestaurantEndpoints();
 
 app.Run();

@@ -3,12 +3,18 @@ import { NotFoundPage } from '../../NotFoundPage';
 import { NotFoundError } from '../../lib/NotFoundError';
 import { formatDate } from '../../lib/dates';
 import { homePath, schedulePath } from '../../lib/paths';
+import type { AccountMenuProps } from '../auth/AccountMenu';
 import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
 import type { OnDutyManager, OnDutyNow, PublicShift } from './types';
 import { useOnDutyNow } from './useOnDutyNow';
 
-export function HomePage({ slug }: { slug: string }) {
+type HomePageProps = {
+  slug: string;
+  account?: AccountMenuProps;
+};
+
+export function HomePage({ slug, account }: HomePageProps) {
   const { data, dataUpdatedAt, error, refetch } = useOnDutyNow(slug);
 
   if (error instanceof NotFoundError) {
@@ -25,6 +31,7 @@ export function HomePage({ slug }: { slug: string }) {
 
   return (
     <HomeScreen
+      account={account}
       restaurantName={data?.restaurantName ?? 'OnDuty'}
       homePath={homePath(slug)}
       schedulePath={schedulePath(slug)}

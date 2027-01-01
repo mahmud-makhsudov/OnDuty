@@ -5,6 +5,7 @@ import { NotFoundError } from '../../lib/NotFoundError';
 import { addDays, formatDate, formatWeek, formatWeekday } from '../../lib/dates';
 import { homePath, schedulePath } from '../../lib/paths';
 import { useSwipe } from '../../lib/useSwipe';
+import type { AccountMenuProps } from '../auth/AccountMenu';
 import { formatTime } from '../duty/formatTime';
 import type { Area } from '../duty/types';
 import { ScheduleScreen, type ScheduleRow, type ScheduleScreenState } from './ScheduleScreen';
@@ -15,9 +16,10 @@ import { useWeekSchedule } from './useWeekSchedule';
 type SchedulePageProps = {
   slug: string;
   week?: string;
+  account?: AccountMenuProps;
 };
 
-export function SchedulePage({ slug, week }: SchedulePageProps) {
+export function SchedulePage({ slug, week, account }: SchedulePageProps) {
   const { data, error, refetch } = useWeekSchedule(slug, week);
   const [chosenDate, setChosenDate] = useState<string>();
   const navigate = useNavigate();
@@ -67,6 +69,7 @@ export function SchedulePage({ slug, week }: SchedulePageProps) {
 
   return (
     <ScheduleScreen
+      account={account}
       restaurantName={data?.restaurantName ?? 'OnDuty'}
       homePath={homePath(slug)}
       schedulePath={schedulePath(slug)}
