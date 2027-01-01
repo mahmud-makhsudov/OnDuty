@@ -7,7 +7,7 @@ public static class ScheduleEndpoints
 {
     public static void MapScheduleEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/restaurants/{slug}/schedule", GetWeekSchedule);
+        app.MapGet("/schedule", GetWeekSchedule);
     }
 
     private static async Task<IResult> GetWeekSchedule(string slug, DateOnly? week, IMediator mediator, CancellationToken cancellationToken)

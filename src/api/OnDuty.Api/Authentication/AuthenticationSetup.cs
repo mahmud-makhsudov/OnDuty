@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using OnDuty.Persistence.Users;
 
@@ -11,7 +12,11 @@ public static class AuthenticationSetup
     {
         services.AddIdentityCore<AppUser>().AddSignInManager();
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
-        services.AddAuthorization();
+
+        services.AddScoped<IAuthorizationHandler, RestaurantAccessHandler>();
+        services.AddAuthorizationBuilder().AddPolicy(RestaurantAccessRequirement.PolicyName, policy => policy
+            .RequireAuthenticatedUser()
+            .AddRequirements(new RestaurantAccessRequirement()));
 
         services.ConfigureApplicationCookie(options =>
         {

@@ -1,3 +1,5 @@
+import { checkResponse } from '../../lib/checkResponse';
+
 export type Restaurant = {
   name: string;
   slug: string;
@@ -6,9 +8,7 @@ export type Restaurant = {
 export async function getRestaurants(): Promise<Restaurant[]> {
   const response = await fetch('/api/restaurants');
 
-  if (!response.ok) {
-    throw new Error(`Could not load the restaurants (status ${response.status}).`);
-  }
+  checkResponse(response, 'Could not load the restaurants');
 
   return response.json();
 }

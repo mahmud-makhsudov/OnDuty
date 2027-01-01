@@ -7,7 +7,7 @@ public static class DutyEndpoints
 {
     public static void MapDutyEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/restaurants/{slug}/on-duty", GetOnDutyNow);
+        app.MapGet("/on-duty", GetOnDutyNow);
     }
 
     private static async Task<IResult> GetOnDutyNow(string slug, IMediator mediator, CancellationToken cancellationToken)
@@ -17,4 +17,3 @@ public static class DutyEndpoints
         return result.IsSuccess ? Results.Ok(result.Value) : result.Error!.ToProblem();
     }
 }
-
