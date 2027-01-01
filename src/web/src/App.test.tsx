@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -273,7 +273,9 @@ describe('App', () => {
     fireEvent.click(await screen.findByText('Sign out'));
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-    expect(queryClient.getQueryData(['on-duty', 'demo-kitchen'])).toBeUndefined();
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['on-duty', 'demo-kitchen'])).toBeUndefined(),
+    );
   });
 
   it('shows not found for any other address', () => {

@@ -4,7 +4,6 @@ import {
   DisplayHeading,
   ManagerRow,
   MonoLabel,
-  QuickTextChips,
   Section,
   TopBar,
   UserIcon,
@@ -52,14 +51,6 @@ export default function DesignGallery() {
         <Section title="Back of house" count={1}>
           <ManagerRow name="Daniel Okafor" detail="Until 11:59 PM" />
         </Section>
-
-        <div className="flex flex-col gap-2.5">
-          <MonoLabel>Quick text</MonoLabel>
-          <QuickTextChips
-            options={['Running late', 'Need cover', 'Calling in sick']}
-            onSelect={() => {}}
-          />
-        </div>
 
         <div className="flex flex-col gap-2.5">
           <MonoLabel>Buttons</MonoLabel>

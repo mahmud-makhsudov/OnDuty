@@ -54,6 +54,7 @@ public class GetOnDutyNowHandler(IAppDbContext context, TimeProvider timeProvide
             managerShift.Shift.Date,
             managerShift.Shift.Start,
             managerShift.Shift.End,
+            managerShift.Manager.PhoneNumber,
             handover is null ? null : new HandoverDto([.. handover.TakingOver.Select(successor => successor.Manager.Name)]));
     }
 }

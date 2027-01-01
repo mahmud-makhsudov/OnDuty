@@ -7,7 +7,6 @@ export { ManagerRow } from './ManagerRow';
 export type { ManagerRowProps } from './ManagerRow';
 export { Notice } from './Notice';
 export { PageHeader } from './PageHeader';
-export { QuickTextChips } from './QuickTextChips';
 export { Section } from './Section';
 export { StatusDot } from './StatusDot';
 export type { StatusTone } from './StatusDot';

@@ -16,6 +16,7 @@ export type HomeRow = {
   name: string;
   detail: string;
   detailTone?: 'normal' | 'warn';
+  phone?: string;
 };
 
 export type NextUpRow = {
@@ -164,7 +165,13 @@ function AreaSection({ title, rows }: { title: string; rows: HomeRow[] }) {
 
 function Rows({ rows }: { rows: HomeRow[] }) {
   return rows.map((row) => (
-    <ManagerRow key={row.id} name={row.name} detail={row.detail} detailTone={row.detailTone} />
+    <ManagerRow
+      key={row.id}
+      name={row.name}
+      detail={row.detail}
+      detailTone={row.detailTone}
+      phone={row.phone}
+    />
   ));
 }
 

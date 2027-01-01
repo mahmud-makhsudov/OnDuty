@@ -27,13 +27,31 @@ public class GetOnDutyNowTests(DatabaseFixture database)
     public async Task A_manager_is_on_duty_during_their_shift()
     {
         var restaurant = CreateRestaurant();
+        await SaveAsync(restaurant, ShiftOf(restaurant, "Maya Chen", _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0), "+14165550101"));
+
+        var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 12, 0));
+
+        var expected = new OnDutyManagerDto(
+            "Maya Chen",
+            Area.FrontOfHouse,
+            _tuesday,
+            new TimeOnly(9, 0),
+            new TimeOnly(17, 0),
+            "+14165550101",
+            Handover: null);
+        Assert.Equal(expected, Assert.Single(result.Value.OnDuty));
+        Assert.Empty(result.Value.NextUp);
+    }
+
+    [Fact]
+    public async Task A_manager_on_duty_may_have_no_phone_number()
+    {
+        var restaurant = CreateRestaurant();
         await SaveAsync(restaurant, ShiftOf(restaurant, "Maya Chen", _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)));
 
         var result = await AskAsync(restaurant.Slug, TorontoTime(_tuesday, 12, 0));
 
-        var expected = new OnDutyManagerDto("Maya Chen", Area.FrontOfHouse, _tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0), Handover: null);
-        Assert.Equal(expected, Assert.Single(result.Value.OnDuty));
-        Assert.Empty(result.Value.NextUp);
+        Assert.Null(Assert.Single(result.Value.OnDuty).PhoneNumber);
     }
 
     [Fact]
@@ -166,9 +184,15 @@ public class GetOnDutyNowTests(DatabaseFixture database)
         return restaurant;
     }
 
-    private static ManagerShift ShiftOf(Restaurant restaurant, string managerName, DateOnly date, TimeOnly start, TimeOnly end)
+    private static ManagerShift ShiftOf(
+        Restaurant restaurant,
+        string managerName,
+        DateOnly date,
+        TimeOnly start,
+        TimeOnly end,
+        string? phoneNumber = null)
     {
-        var manager = new Manager(restaurant.Id, managerName, Area.FrontOfHouse);
+        var manager = new Manager(restaurant.Id, managerName, Area.FrontOfHouse, phoneNumber);
 
         return new ManagerShift(manager, new Shift(manager.Id, restaurant.Id, date, start, end));
     }
