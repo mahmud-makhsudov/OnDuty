@@ -9,6 +9,7 @@ import {
   Section,
   TopBar,
 } from '../../components/ui';
+import { AccountMenu, type AccountMenuProps } from '../auth/AccountMenu';
 
 export type HomeRow = {
   id: string;
@@ -38,13 +39,20 @@ export type HomeScreenState =
     };
 
 type HomeScreenProps = {
+  account?: AccountMenuProps;
   restaurantName: string;
   homePath: string;
   schedulePath: string;
   state: HomeScreenState;
 };
 
-export function HomeScreen({ restaurantName, homePath, schedulePath, state }: HomeScreenProps) {
+export function HomeScreen({
+  account,
+  restaurantName,
+  homePath,
+  schedulePath,
+  state,
+}: HomeScreenProps) {
   return (
     <AppShell
       topBar={
@@ -54,6 +62,7 @@ export function HomeScreen({ restaurantName, homePath, schedulePath, state }: Ho
             { label: 'Now', href: homePath, active: true },
             { label: 'Schedule', href: schedulePath },
           ]}
+          action={account && <AccountMenu {...account} />}
         />
       }
     >

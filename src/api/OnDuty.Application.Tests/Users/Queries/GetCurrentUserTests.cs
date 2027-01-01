@@ -1,5 +1,5 @@
 using OnDuty.Application.Core;
-using OnDuty.Application.Interfaces;
+using OnDuty.Application.Tests.Support;
 using OnDuty.Application.Users;
 using OnDuty.Application.Users.DTOs;
 using OnDuty.Application.Users.Queries;
@@ -54,15 +54,5 @@ public class GetCurrentUserTests
     {
         Assert.False(result.IsSuccess);
         Assert.Equal(new Error(ErrorKind.Unauthorized, "Sign in to see who's on duty."), result.Error);
-    }
-
-    /// <summary>Knows one account and returns it only for its own ID.</summary>
-    private class FakeUserAccounts(UserAccount account) : IUserAccounts
-    {
-        public Task<UserAccount?> FindByCredentialsAsync(string email, string password, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<UserAccount?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(id == account.Id ? account : null);
     }
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppShell, Button, MonoLabel, PageHeader, Section, TopBar } from '../../components/ui';
 import { cn } from '../../lib/cn';
+import { AccountMenu, type AccountMenuProps } from '../auth/AccountMenu';
 import type { ShiftBar } from './shiftBar';
 
 export type ScheduleRow = {
@@ -39,6 +40,7 @@ export type ScheduleScreenState =
     };
 
 type ScheduleScreenProps = {
+  account?: AccountMenuProps;
   restaurantName: string;
   homePath: string;
   schedulePath: string;
@@ -46,6 +48,7 @@ type ScheduleScreenProps = {
 };
 
 export function ScheduleScreen({
+  account,
   restaurantName,
   homePath,
   schedulePath,
@@ -60,6 +63,7 @@ export function ScheduleScreen({
             { label: 'Now', href: homePath },
             { label: 'Schedule', href: schedulePath, active: true },
           ]}
+          action={account && <AccountMenu {...account} />}
         />
       }
     >
