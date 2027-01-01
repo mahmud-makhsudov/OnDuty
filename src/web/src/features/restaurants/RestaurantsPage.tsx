@@ -14,10 +14,6 @@ export function RestaurantsPage({ account }: { account?: AccountMenuProps }) {
     enabled: user?.role === 'SuperAdmin',
   });
 
-  if (user === null) {
-    return <Navigate to="/sign-in" replace />;
-  }
-
   if (user && user.role !== 'SuperAdmin') {
     return <Navigate to={startPath(user.restaurantSlug)} replace />;
   }

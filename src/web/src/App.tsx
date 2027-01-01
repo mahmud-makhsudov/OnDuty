@@ -1,5 +1,6 @@
-import { Route, Routes, useParams, useSearchParams } from 'react-router';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router';
 import { NotFoundPage } from './NotFoundPage';
+import { RequireSignIn } from './features/auth/RequireSignIn';
 import { SignInPage } from './features/auth/SignInPage';
 import { useAccount } from './features/auth/useAccount';
 import { HomePage } from './features/duty/HomePage';
@@ -10,10 +11,13 @@ import { isDate } from './lib/dates';
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to="/sign-in" replace />} />
       <Route path="/sign-in" element={<SignInPage />} />
-      <Route path="/restaurants" element={<RestaurantsRoute />} />
-      <Route path="/r/:slug" element={<HomeRoute />} />
-      <Route path="/r/:slug/schedule" element={<ScheduleRoute />} />
+      <Route element={<RequireSignIn />}>
+        <Route path="/restaurants" element={<RestaurantsRoute />} />
+        <Route path="/r/:slug" element={<HomeRoute />} />
+        <Route path="/r/:slug/schedule" element={<ScheduleRoute />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

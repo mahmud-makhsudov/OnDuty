@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { NotFoundError } from './lib/NotFoundError';
 import { createQueryClient } from './lib/createQueryClient';
 import { fakeApi } from './test/fakeApi';
 
@@ -25,12 +26,15 @@ function swipe(fromX: number, toX: number) {
   fireEvent.touchEnd(document.body, { changedTouches: [{ clientX: toX, clientY: 300 }] });
 }
 
+const alex = { displayName: 'Alex Rivera', role: 'Staff', restaurantSlug: 'demo-kitchen' };
+const signedInAsAlex = { '/api/auth/me': () => Response.json(alex) };
+
 function answerWithTheRequestedWeek(input: RequestInfo | URL) {
   const { pathname, searchParams } = new URL(String(input), 'http://localhost');
 
   return Promise.resolve(
     pathname === '/api/auth/me'
-      ? new Response(null, { status: 401 })
+      ? Response.json(alex)
       : Response.json({
           restaurantName: 'Demo Kitchen',
           today: '2026-12-26',
@@ -47,8 +51,6 @@ const onDutyNow = {
   nextUp: [],
 };
 
-const alex = { displayName: 'Alex Rivera', role: 'Staff', restaurantSlug: 'demo-kitchen' };
-
 function fakeSignIn() {
   let isSignedIn = false;
 
@@ -63,6 +65,13 @@ function fakeSignIn() {
       return new Response(null, { status: 204 });
     },
     '/api/restaurants/demo-kitchen/on-duty': () => Response.json(onDutyNow),
+    '/api/restaurants/demo-kitchen/schedule': () =>
+      Response.json({
+        restaurantName: 'Demo Kitchen',
+        today: '2026-12-26',
+        weekStart: '2026-12-28',
+        shifts: [],
+      }),
   });
 }
 
@@ -78,12 +87,14 @@ describe('App', () => {
   });
 
   it('opens the restaurant named in the address', async () => {
-    fakeApi({ '/api/restaurants/demo-kitchen/on-duty': () => Response.json(onDutyNow) });
+    fakeApi({
+      ...signedInAsAlex,
+      '/api/restaurants/demo-kitchen/on-duty': () => Response.json(onDutyNow),
+    });
 
     openAddress('/r/demo-kitchen');
 
     expect(await screen.findByText('Demo Kitchen')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument();
   });
 
   it('opens the schedule of the week in the address', async () => {
@@ -96,10 +107,11 @@ describe('App', () => {
     expect(fetchSpy).toHaveBeenCalledWith('/api/restaurants/demo-kitchen/schedule?week=2026-12-28');
   });
 
-  it('opens the current week when the week in the address is not a date', () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}));
+  it('opens the current week when the week in the address is not a date', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(answerWithTheRequestedWeek);
 
     openAddress('/r/demo-kitchen/schedule?week=banana');
+    await screen.findByText('Dec 21 – 27');
 
     expect(fetchSpy).toHaveBeenCalledWith('/api/restaurants/demo-kitchen/schedule');
   });
@@ -129,14 +141,65 @@ describe('App', () => {
     expect(await screen.findByText('Jan 4 – 10')).toBeInTheDocument();
   });
 
-  it('says so at once when the restaurant does not exist', async () => {
-    const answer = vi.fn(() => Response.json({ status: 404 }, { status: 404 }));
-    fakeApi({ '/api/restaurants/nowhere/on-duty': answer });
+  it.each([403, 404])('says so at once when the API answers %i', async (status) => {
+    const answer = vi.fn(() => Response.json({ status }, { status }));
+    fakeApi({ ...signedInAsAlex, '/api/restaurants/elsewhere/on-duty': answer });
 
-    openAddress('/r/nowhere');
+    openAddress('/r/elsewhere');
 
     expect(await screen.findByRole('heading', { name: 'Not found' })).toBeInTheDocument();
     expect(answer).toHaveBeenCalledOnce();
+  });
+
+  it.each(['/', '/restaurants', '/r/demo-kitchen', '/r/demo-kitchen/schedule'])(
+    'asks a visitor who opens %s to sign in',
+    async (address) => {
+      const fetchSpy = fakeApi({});
+
+      openAddress(address);
+
+      expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+      expect(new Set(fetchSpy.mock.calls.map(([input]) => input))).toEqual(
+        new Set(['/api/auth/me']),
+      );
+    },
+  );
+
+  it('asks to sign in again when the sign-in ends while a page is open', async () => {
+    let isSignedIn = true;
+    const answer = (body: object) => () =>
+      isSignedIn ? Response.json(body) : new Response(null, { status: 401 });
+    fakeApi({
+      '/api/auth/me': answer(alex),
+      '/api/restaurants/demo-kitchen/on-duty': answer(onDutyNow),
+    });
+
+    const queryClient = openAddress('/r/demo-kitchen');
+    await screen.findByRole('heading', { name: 'Off duty' });
+
+    isSignedIn = false;
+    void queryClient.invalidateQueries({ queryKey: ['on-duty'] });
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('says that it is loading while it finds out who is signed in', () => {
+    fakeApi({ '/api/auth/me': () => new Promise(() => {}) });
+
+    openAddress('/r/demo-kitchen');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+  });
+
+  it('still opens the page when it cannot find out who is signed in', async () => {
+    fakeApi({
+      '/api/auth/me': () => Promise.reject(new NotFoundError('No retries in this test.')),
+      '/api/restaurants/demo-kitchen/on-duty': () => Response.json(onDutyNow),
+    });
+
+    openAddress('/r/demo-kitchen');
+
+    expect(await screen.findByRole('heading', { name: 'Off duty' })).toBeInTheDocument();
   });
 
   it('opens the restaurant of the person who signs in', async () => {
@@ -148,6 +211,17 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Off duty' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument();
     expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+  });
+
+  it('opens the page that the visitor asked for after signing in', async () => {
+    const fetchSpy = fakeSignIn();
+
+    openAddress('/r/demo-kitchen/schedule?week=2026-12-28');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    submitSignInForm();
+
+    expect(await screen.findByText('Dec 28 – Jan 3')).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith('/api/restaurants/demo-kitchen/schedule?week=2026-12-28');
   });
 
   it('opens the list of restaurants for a SuperAdmin', async () => {
@@ -180,14 +254,6 @@ describe('App', () => {
     expect(restaurants).not.toHaveBeenCalled();
   });
 
-  it('asks to sign in before showing the list of restaurants', async () => {
-    fakeApi({});
-
-    openAddress('/restaurants');
-
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-  });
-
   it('skips the form when somebody is already signed in', async () => {
     fakeApi({
       '/api/auth/me': () => Response.json(alex),
@@ -211,7 +277,7 @@ describe('App', () => {
   });
 
   it('shows not found for any other address', () => {
-    openAddress('/');
+    openAddress('/nowhere');
 
     expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
   });

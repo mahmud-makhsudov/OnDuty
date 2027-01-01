@@ -17,6 +17,13 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --animate-beacon: beacon 3s ease-out infinite;
+  --animate-appear-late: appear 0.2s ease-out 0.6s both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes beacon {
     0% {

@@ -5,6 +5,10 @@ export type Credentials = {
   password: string;
 };
 
+export type SignInState = {
+  requestedPage: string;
+};
+
 export type CurrentUser = {
   displayName: string;
   role: UserRole;

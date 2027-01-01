@@ -51,8 +51,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHealthChecks("/api/health");
-app.MapDutyEndpoints();
-app.MapScheduleEndpoints();
+
+var restaurant = app.MapGroup("/api/restaurants/{slug}")
+    .RequireAuthorization(RestaurantAccessRequirement.PolicyName);
+
+restaurant.MapDutyEndpoints();
+restaurant.MapScheduleEndpoints();
+
 app.MapAuthEndpoints();
 app.MapRestaurantEndpoints();
 

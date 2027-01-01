@@ -1,14 +1,16 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Navigate } from 'react-router';
-import { startPath } from '../../lib/paths';
+import { Navigate, useLocation } from 'react-router';
 import { SignInError } from './SignInError';
 import { SignInScreen } from './SignInScreen';
+import { pageAfterSignIn } from './pageAfterSignIn';
 import { signIn } from './signIn';
+import type { SignInState } from './types';
 import { currentUserQuery, useCurrentUser } from './useCurrentUser';
 
 export function SignInPage() {
   const { data: user } = useCurrentUser();
+  const state = useLocation().state as SignInState | null;
   const queryClient = useQueryClient();
   const { error, isPending, mutate } = useMutation({
     mutationFn: signIn,
@@ -30,7 +32,7 @@ export function SignInPage() {
   }, [user, queryClient]);
 
   if (user) {
-    return <Navigate to={startPath(user.restaurantSlug)} replace />;
+    return <Navigate to={pageAfterSignIn(user, state?.requestedPage)} replace />;
   }
 
   return (
