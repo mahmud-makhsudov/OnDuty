@@ -1,6 +1,6 @@
 export type Area = 'FrontOfHouse' | 'BackOfHouse';
 
-export type PublicShift = {
+export type Shift = {
   managerName: string;
   area: Area;
   date: string;
@@ -8,7 +8,7 @@ export type PublicShift = {
   end: string;
 };
 
-export type OnDutyManager = PublicShift & {
+export type OnDutyManager = Shift & {
   handover: { takingOver: string[] } | null;
 };
 
@@ -16,5 +16,5 @@ export type OnDutyNow = {
   restaurantName: string;
   today: string;
   onDuty: OnDutyManager[];
-  nextUp: PublicShift[];
+  nextUp: Shift[];
 };

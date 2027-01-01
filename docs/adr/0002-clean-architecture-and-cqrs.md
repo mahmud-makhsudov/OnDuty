@@ -1,6 +1,6 @@
 # 0002. Clean Architecture with CQRS
 
-- **Status:** Accepted
+- **Status:** Accepted; the separate anonymous DTOs are superseded by [0003](0003-restaurants-only-for-approved-users.md)
 - **Date:** 2026-11-30
 - **Supersedes:** the "Code structure" row and the "Architecture" alternatives of [0001](0001-tech-stack.md)
 

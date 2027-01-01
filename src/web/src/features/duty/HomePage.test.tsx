@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
-import type { OnDutyManager, OnDutyNow, PublicShift } from './types';
+import type { OnDutyManager, OnDutyNow, Shift } from './types';
 
 const maya: OnDutyManager = {
   managerName: 'Maya Chen',
@@ -14,7 +14,7 @@ const maya: OnDutyManager = {
   handover: null,
 };
 const priya: OnDutyManager = { ...maya, managerName: 'Priya Nair', area: 'BackOfHouse' };
-const jordan: PublicShift = {
+const jordan: Shift = {
   managerName: 'Jordan Reyes',
   area: 'FrontOfHouse',
   date: '2026-12-26',
