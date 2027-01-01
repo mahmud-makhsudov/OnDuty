@@ -6,7 +6,7 @@ import { homePath, schedulePath } from '../../lib/paths';
 import type { AccountMenuProps } from '../auth/AccountMenu';
 import { formatDay } from './formatDay';
 import { formatTime } from './formatTime';
-import type { OnDutyManager, OnDutyNow, PublicShift } from './types';
+import type { OnDutyManager, OnDutyNow, Shift } from './types';
 import { useOnDutyNow } from './useOnDutyNow';
 
 type HomePageProps = {
@@ -68,7 +68,7 @@ function toOnDutyRow(manager: OnDutyManager): HomeRow {
   return { ...row, detail: `Leaves ${endTime}${successors}`, detailTone: 'warn' };
 }
 
-function toNextUpRow(shift: PublicShift, today: string): NextUpRow {
+function toNextUpRow(shift: Shift, today: string): NextUpRow {
   return {
     id: rowId(shift),
     name: shift.managerName,
@@ -78,6 +78,6 @@ function toNextUpRow(shift: PublicShift, today: string): NextUpRow {
   };
 }
 
-function rowId({ managerName, date, start }: PublicShift): string {
+function rowId({ managerName, date, start }: Shift): string {
   return `${managerName}-${date}-${start}`;
 }

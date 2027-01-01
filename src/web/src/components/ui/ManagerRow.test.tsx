@@ -16,7 +16,7 @@ describe('ManagerRow', () => {
     );
   });
 
-  it('shows no contact links without a phone number (anonymous visitors)', () => {
+  it('shows no contact links without a phone number', () => {
     render(<ManagerRow name="Maya Chen" detail="Until 11:00 PM" />);
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();

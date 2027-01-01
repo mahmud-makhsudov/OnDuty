@@ -1,6 +1,6 @@
-import type { PublicShift } from '../duty/types';
+import type { Shift } from '../duty/types';
 
-export type ScheduledShift = PublicShift & {
+export type ScheduledShift = Shift & {
   isOpening: boolean;
   isClosing: boolean;
 };

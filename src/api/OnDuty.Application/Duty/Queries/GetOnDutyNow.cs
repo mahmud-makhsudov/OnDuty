@@ -39,7 +39,7 @@ public class GetOnDutyNowHandler(IAppDbContext context, TimeProvider timeProvide
             .Select(managerShift => ToOnDutyManager(managerShift, shifts, localNow));
 
         var nextUp = OnDutyCalculator.NextUp(restaurant, shifts, localNow)
-            .Select(managerShift => managerShift.ToPublicDto());
+            .Select(managerShift => managerShift.ToUpcomingDto());
 
         return Result<OnDutyNowDto>.Success(new OnDutyNowDto(restaurant.Name, today, [.. currentlyOnDuty], [.. nextUp]));
     }

@@ -2,9 +2,9 @@ using OnDuty.Domain.Scheduling;
 
 namespace OnDuty.Application.Duty.DTOs;
 
-public static class PublicShiftMapping
+public static class UpcomingShiftMapping
 {
-    public static PublicShiftDto ToPublicDto(this ManagerShift managerShift) => new(
+    public static UpcomingShiftDto ToUpcomingDto(this ManagerShift managerShift) => new(
         managerShift.Manager.Name,
         managerShift.Manager.Area,
         managerShift.Shift.Date,

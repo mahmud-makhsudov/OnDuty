@@ -4,4 +4,4 @@ public record OnDutyNowDto(
     string RestaurantName,
     DateOnly Today,
     IReadOnlyList<OnDutyManagerDto> OnDuty,
-    IReadOnlyList<PublicShiftDto> NextUp);
+    IReadOnlyList<UpcomingShiftDto> NextUp);
