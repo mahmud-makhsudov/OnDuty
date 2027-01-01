@@ -65,6 +65,13 @@ function fakeSignIn() {
       return new Response(null, { status: 204 });
     },
     '/api/restaurants/demo-kitchen/on-duty': () => Response.json(onDutyNow),
+    '/api/restaurants/demo-kitchen/schedule': () =>
+      Response.json({
+        restaurantName: 'Demo Kitchen',
+        today: '2026-12-26',
+        weekStart: '2026-12-28',
+        shifts: [],
+      }),
   });
 }
 
@@ -204,6 +211,17 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Off duty' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Account' })).toBeInTheDocument();
     expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+  });
+
+  it('opens the page that the visitor asked for after signing in', async () => {
+    const fetchSpy = fakeSignIn();
+
+    openAddress('/r/demo-kitchen/schedule?week=2026-12-28');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    submitSignInForm();
+
+    expect(await screen.findByText('Dec 28 – Jan 3')).toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalledWith('/api/restaurants/demo-kitchen/schedule?week=2026-12-28');
   });
 
   it('opens the list of restaurants for a SuperAdmin', async () => {
